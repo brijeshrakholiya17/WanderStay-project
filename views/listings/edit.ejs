@@ -1,412 +1,466 @@
 <% layout("/layouts/boilerplate") %>
 
 <style>
-    body {
-        background-color: #FAF9F6 !important;
-        font-family: "Plus Jakarta Sans", sans-serif;
+    .ws-form-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 0.25rem 4rem;
     }
 
-    /* --- Page Layout --- */
-    .edit-page-container {
-        max-width: 1100px;
-        margin: 3rem auto 5rem auto;
-        padding: 0 1.5rem;
-    }
-
-    .page-title {
-        font-size: 2.2rem;
-        font-weight: 700;
-        color: #222;
-        margin-bottom: 2rem;
-        letter-spacing: -0.5px;
-    }
-
-    /* --- Split Grid Layout --- */
-    .layout-grid {
-        display: grid;
-        grid-template-columns: 1fr 2.2fr;
-        gap: 3rem; /* Reduced gap slightly for better flow on mid-sized screens */
-    }
-
-    /* --- Left Side: Host Tips Sidebar --- */
-    .tips-sidebar {
+    /* --- Left Sticky Host Tips Sidebar --- */
+    .ws-tips-sidebar {
         position: sticky;
         top: 6.5rem;
-        height: fit-content;
-    }
-    
-    .tip-box {
-        background-color: #ffffff;
-        border-radius: 1.2rem;
-        padding: 1.5rem;
-        margin-bottom: 1.5rem;
-        border: 1px solid #ebebeb;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
     }
 
-    .tip-box i {
-        font-size: 1.8rem;
-        color: #fe424d;
-        margin-bottom: 1rem;
+    .ws-tip-card {
+        background-color: var(--ws-surface);
+        border: 1px solid var(--ws-border);
+        border-radius: var(--ws-radius-lg);
+        padding: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
     }
 
-    .tip-box h5 {
-        font-weight: 700;
-        font-size: 1.1rem;
-        margin-bottom: 0.5rem;
-        color: #222;
+    .ws-tip-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-coral-tint);
+        color: var(--ws-coral-hover);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 
-    .tip-box p {
-        font-size: 0.9rem;
-        color: #717171;
+    .ws-tip-card h2 {
+        font-size: 0.9375rem;
+        font-weight: 600;
+        color: var(--ws-primary);
         margin: 0;
-        line-height: 1.6;
     }
 
-    /* --- Right Side: The Form Card --- */
-    .form-section {
-        background: #ffffff;
-        border: 1px solid #ebebeb;
-        border-radius: 1.5rem;
-        padding: 3rem;
-        box-shadow: 0 12px 35px rgba(0,0,0,0.04);
+    .ws-tip-card p {
+        font-size: 0.8125rem;
+        line-height: 1.5;
+        color: var(--ws-muted);
+        margin: 0;
     }
 
-    .form-section-title {
-        font-size: 1.4rem;
+    /* --- Right Elevated Form Card --- */
+    .ws-form-card {
+        background-color: var(--ws-surface);
+        border: 1px solid var(--ws-border);
+        border-radius: var(--ws-radius-xl);
+        padding: 2rem;
+        box-shadow: var(--ws-shadow-md);
+    }
+
+    .ws-form-header h1 {
+        font-size: 1.75rem;
         font-weight: 700;
-        color: #222;
-        margin-bottom: 2rem;
+        letter-spacing: -0.02em;
+        color: var(--ws-primary);
+        margin-bottom: 0.25rem;
     }
 
-    /* --- Premium Floating Labels --- */
-    .form-floating > .form-control,
-    .form-floating > .form-select {
-        border: 1px solid #b0b0b0;
-        border-radius: 12px;
-        padding: 1rem 1.2rem;
-        height: 60px;
-        font-size: 1rem;
-        color: #222;
+    .ws-form-header p {
+        font-size: 0.875rem;
+        color: var(--ws-muted);
+        margin-bottom: 1.5rem;
+    }
+
+    .ws-field-label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--ws-primary);
+        margin-bottom: 0.375rem;
+    }
+
+    .ws-input {
+        min-height: 44px;
+        padding: 0.625rem 0.875rem;
+        border-radius: var(--ws-radius-md) !important;
+        border: 1px solid var(--ws-border) !important;
+        background-color: var(--ws-canvas) !important;
+        font-size: 0.875rem !important;
+        color: var(--ws-primary) !important;
         box-shadow: none !important;
-        transition: all 0.2s ease;
+        transition: border-color var(--ws-transition-fast);
     }
 
-    .form-floating > label {
-        padding: 1rem 1.2rem;
-        color: #717171;
-        font-weight: 500;
+    .ws-input:focus {
+        border-color: var(--ws-primary) !important;
     }
 
-    .form-control:focus, .form-select:focus {
-        border-color: #222;
-        border-width: 2px;
-        padding: calc(1rem - 1px) calc(1.2rem - 1px);
-    }
-
-    .form-floating > textarea.form-control {
-        height: 150px;
-        padding-top: 1.5rem;
+    textarea.ws-input {
+        min-height: 112px;
         resize: vertical;
     }
 
-    /* --- Image Upload & Preview --- */
-    .image-preview-card {
+    /* --- Current Cover Image Preview Card --- */
+    .ws-current-cover-card {
         display: flex;
         align-items: center;
-        gap: 1.5rem;
-        background: #f8f9fa;
-        border: 1px solid #ebebeb;
-        padding: 1.2rem;
-        border-radius: 12px;
-        margin-bottom: 1.5rem;
+        gap: 1rem;
+        padding: 0.875rem 1rem;
+        background-color: var(--ws-canvas);
+        border: 1px solid var(--ws-border);
+        border-radius: var(--ws-radius-lg);
+        margin-bottom: 0.875rem;
     }
 
-    .preview-img {
-        width: 100px;
-        height: 75px;
-        border-radius: 8px;
+    .ws-current-cover-img {
+        width: 112px;
+        height: 80px;
+        border-radius: var(--ws-radius-md);
         object-fit: cover;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        border: 1px solid var(--ws-border);
+        flex-shrink: 0;
     }
 
-    .upload-zone {
-        border: 2px dashed #b0b0b0;
-        border-radius: 12px;
-        padding: 2.5rem 1rem;
+    /* --- Dashed Cover Photo Upload Zone --- */
+    .ws-upload-zone {
+        position: relative;
+        border: 2px dashed var(--ws-border);
+        border-radius: var(--ws-radius-lg);
+        background-color: var(--ws-canvas);
+        padding: 1.75rem 1rem;
         text-align: center;
         cursor: pointer;
-        transition: all 0.2s ease;
-        background-color: #fff;
-        position: relative;
+        transition: border-color var(--ws-transition-fast);
     }
 
-    .upload-zone:hover {
-        border-color: #222;
-        background-color: #fcfcfc;
+    .ws-upload-zone:hover {
+        border-color: var(--ws-primary);
     }
 
-    .upload-zone i {
-        font-size: 2.5rem;
-        color: #222;
-        margin-bottom: 1rem;
-    }
-
-    .upload-zone h6 {
-        font-weight: 600;
-        margin-bottom: 0.2rem;
-    }
-
-    .upload-zone input[type="file"] {
+    .ws-upload-zone input[type="file"] {
         position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
-        top: 0;
-        left: 0;
         opacity: 0;
         cursor: pointer;
-        z-index: 10; /* Ensures the input stays clickable on top of the preview */
+        z-index: 10;
     }
 
     #imagePreview {
         max-width: 100%;
-        max-height: 200px;
-        border-radius: 8px;
+        max-height: 220px;
+        border-radius: var(--ws-radius-md);
         object-fit: cover;
         display: none;
         margin: 0 auto;
         position: relative;
-        z-index: 1; /* Sits underneath the invisible file input */
+        z-index: 1;
     }
 
-    /* --- Price Input Group --- */
-    .price-group {
+    /* --- Price Input Group & AI Sparkle Pill --- */
+    .ws-price-group {
         display: flex;
+        align-items: stretch;
+        border-radius: var(--ws-radius-md);
+        border: 1px solid var(--ws-border);
+        background-color: var(--ws-canvas);
+        overflow: hidden;
+        transition: border-color var(--ws-transition-fast);
+    }
+
+    .ws-price-group:focus-within {
+        border-color: var(--ws-primary);
+    }
+
+    .ws-price-prefix {
+        display: inline-flex;
         align-items: center;
-    }
-    
-    .price-symbol {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 50px;
-        height: 60px;
-        background-color: #fff;
-        border: 1px solid #b0b0b0;
-        border-right: none;
-        border-radius: 12px 0 0 12px;
-        font-size: 1.2rem;
-        color: #222;
-    }
-
-    .price-input-floating {
-        flex-grow: 1;
-    }
-
-    .price-input-floating .form-control {
-        border-radius: 0 12px 12px 0;
-    }
-
-    /* --- Buttons --- */
-    .btn-actions {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 3rem;
-        padding-top: 1.5rem;
-        border-top: 1px solid #ebebeb;
-    }
-
-    .btn-cancel {
-        color: #222;
+        padding: 0 0.875rem;
+        background-color: var(--ws-surface-muted);
+        border-right: 1px solid var(--ws-border);
+        font-size: 0.875rem;
         font-weight: 600;
-        text-decoration: underline;
-        padding: 0.5rem;
-        transition: color 0.2s ease;
+        color: var(--ws-primary);
     }
 
-    .btn-cancel:hover {
-        color: #fe424d;
+    .ws-price-group input {
+        border: none !important;
+        background: transparent !important;
+        min-height: 44px;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        color: var(--ws-primary);
+        box-shadow: none !important;
+        font-variant-numeric: tabular-nums;
     }
 
-    .btn-save {
-        background-color: #fe424d;
-        color: #fff;
-        font-weight: 600;
-        font-size: 1rem;
-        padding: 0.9rem 2.5rem;
-        border-radius: 10px;
+    .ws-ai-trigger-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.375rem;
+        padding: 0.4rem 0.85rem;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-ai-surface);
+        color: var(--ws-on-primary);
         border: none;
-        transition: all 0.2s ease;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity var(--ws-transition-fast);
     }
 
-    .btn-save:hover {
-        background-color: #d9353f;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(254, 66, 77, 0.2);
+    .ws-ai-trigger-btn:hover {
+        opacity: 0.9;
     }
 
-    /* =========================================
-       100% RESPONSIVE MEDIA QUERIES 
-       ========================================= */
-       
-    /* Tablet / Small Desktop */
+    /* --- Map Picker --- */
+    .ws-map-picker-frame {
+        position: relative;
+        border: 1px solid var(--ws-border);
+        border-radius: var(--ws-radius-lg);
+        overflow: hidden;
+        background-color: var(--ws-info-bg);
+    }
+
+    #manualMapPicker {
+        width: 100%;
+        height: 290px;
+    }
+
+    .ws-coord-badge {
+        position: absolute;
+        bottom: 0.75rem;
+        left: 0.75rem;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.375rem 0.75rem;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-surface);
+        border: 1px solid var(--ws-border);
+        box-shadow: var(--ws-shadow-md);
+        font-size: 0.75rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* --- Footer Actions --- */
+    .ws-form-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 1.25rem;
+        padding-top: 1.25rem;
+        margin-top: 1.5rem;
+        border-top: 1px solid var(--ws-border);
+    }
+
+    .ws-btn-cancel-link {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--ws-primary);
+        text-decoration: underline;
+    }
+
+    .ws-btn-cancel-link:hover {
+        color: var(--ws-coral-hover);
+    }
+
+    .ws-btn-submit {
+        min-height: 44px;
+        padding: 0.625rem 1.5rem;
+        border-radius: var(--ws-radius-md);
+        background-color: var(--ws-coral-hover);
+        color: var(--ws-on-primary);
+        border: none;
+        font-size: 0.875rem;
+        font-weight: 600;
+        transition: background-color var(--ws-transition-fast);
+    }
+
+    .ws-btn-submit:hover {
+        background-color: var(--ws-coral);
+    }
+
     @media (max-width: 991px) {
-        .layout-grid {
-            grid-template-columns: 1fr; /* Stacks the sidebar and form */
-            gap: 1.5rem;
+        .ws-form-page {
+            padding: 1.5rem 0.25rem 3rem;
         }
-        .tips-sidebar {
-            position: relative;
-            top: 0;
+        .ws-tips-sidebar {
+            position: static;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.875rem;
+        }
+    }
+
+    @media (max-width: 767px) {
+        .ws-tips-sidebar {
             display: flex;
-            gap: 1rem;
+            flex-direction: row;
             overflow-x: auto;
-            scrollbar-width: none; /* Hide scrollbar for cleaner look */
-            padding-bottom: 0.5rem;
+            scroll-snap-type: x mandatory;
+            padding-bottom: 0.35rem;
+            scrollbar-width: none;
         }
-        .tip-box {
-            min-width: 260px; /* Allows cards to scroll horizontally */
-            margin-bottom: 0;
-        }
-        .tips-sidebar::-webkit-scrollbar {
+        .ws-tips-sidebar::-webkit-scrollbar {
             display: none;
         }
+        .ws-tip-card {
+            min-width: 240px;
+            flex-shrink: 0;
+            scroll-snap-align: start;
+            padding: 1rem;
+        }
     }
 
-    /* Mobile Phones */
-    @media (max-width: 768px) {
-        .edit-page-container {
-            padding: 0 1rem;
-            margin-top: 2rem;
+    @media (max-width: 576px) {
+        .ws-form-page {
+            padding: 1.25rem 0 2.5rem;
         }
-        .page-title {
-            font-size: 1.8rem;
-            margin-bottom: 1.5rem;
+        .ws-form-card {
+            padding: 1.25rem;
+            border-radius: var(--ws-radius-lg);
         }
-        .form-section {
-            padding: 1.5rem; /* Reclaim horizontal space inside the form */
-            border-radius: 1rem;
+        .ws-form-header h1 {
+            font-size: 1.45rem;
         }
-        .image-preview-card {
+        .ws-current-cover-card {
             flex-direction: column;
             align-items: flex-start;
-            gap: 1rem;
         }
-        .btn-actions {
-            flex-direction: column-reverse; /* Stacks Cancel below Save */
-            gap: 1.2rem;
-            margin-top: 2rem;
-        }
-        .btn-save {
-            width: 100%; /* Full width button on mobile */
-        }
-        .btn-cancel {
-            text-decoration: none; /* Cleaner look on mobile */
-            text-align: center;
+        .ws-current-cover-img {
             width: 100%;
+            height: 144px;
         }
-    }
-
-    /* Extra Small Phones (e.g. iPhone SE) */
-    @media (max-width: 480px) {
-        .page-title {
-            font-size: 1.5rem;
+        .ws-ai-trigger-btn {
+            min-height: 44px;
+            padding: 0.5rem 1rem;
         }
-        .form-section-title {
-            font-size: 1.2rem;
+        #manualMapPicker {
+            height: 240px;
         }
-        .tip-box {
-            min-width: 240px;
-            padding: 1.2rem;
+        .ws-coord-badge {
+            max-width: calc(100% - 1.25rem);
+            flex-wrap: wrap;
+            bottom: 0.625rem;
+            left: 0.625rem;
+        }
+        .ws-form-footer {
+            flex-direction: column-reverse;
+            align-items: stretch;
+            gap: 0.75rem;
+        }
+        .ws-btn-submit {
+            width: 100%;
+            min-height: 48px;
+        }
+        .ws-btn-cancel-link {
+            width: 100%;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
     }
 </style>
 
-<div class="edit-page-container">
-    
-    <h1 class="page-title">Edit your listing</h1>
+<div class="ws-form-page">
+    <div class="row g-4 g-lg-5 align-items-start">
 
-    <div class="layout-grid">
-        
-        <div class="tips-sidebar">
-            <div class="tip-box">
-                <i class="fa-solid fa-pen-nib"></i>
-                <h5>Catchy Titles</h5>
-                <p>Properties with unique, descriptive titles stand out more in search results.</p>
-            </div>
-            <div class="tip-box">
-                <i class="fa-regular fa-image"></i>
-                <h5>High-Quality Photos</h5>
-                <p>Your cover photo is your first impression. Make sure it's bright and welcoming!</p>
-            </div>
-        </div>
-
-        <div class="form-section">
-            <h3 class="form-section-title">Property Details</h3>
-            
-            <form method="POST" action="/listings/<%= listing._id %>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data">
-                
-                <div class="form-floating mb-4">
-                    <!-- Changed name="listing[title]" to name="title" -->
-                    <input type="text" name="title" value="<%= listing.title %>" class="form-control" id="title" placeholder="Property Title" required>
-                    <label for="title">Property Title</label>
-                    <div class="invalid-feedback px-2">Please enter a valid title.</div>
-                </div>
-
-                <div class="form-floating mb-4">
-                    <!-- Changed name="listing[description]" to name="description" -->
-                    <textarea name="description" class="form-control" id="description" placeholder="Description" required><%= listing.description %></textarea>
-                    <label for="description">Property Description</label>
-                    <div class="invalid-feedback px-2">Please provide a short description.</div>
-                </div>
-
-                <div class="image-preview-card">
-                    <img src="<%= listing.image.url %>" alt="Current Image" class="preview-img">
-                    <div>
-                        <h6 class="m-0 fw-bold">Current Cover Image</h6>
-                        <p class="text-muted m-0" style="font-size: 0.85rem;">This is currently visible to guests.</p>
+        <!-- Left Sticky Host Tips Sidebar (2 Cards on Edit) -->
+        <aside class="col-lg-4">
+            <div class="ws-tips-sidebar">
+                <div class="ws-tip-card">
+                    <div class="ws-tip-icon">
+                        <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">edit_note</span>
                     </div>
+                    <h2>Catchy Titles</h2>
+                    <p>Lead with your stay's standout feature—like a plunge pool, heritage courtyard, or valley view.</p>
                 </div>
 
-                <div class="upload-zone mb-4" id="uploadZone">
-                    <div id="uploadContent">
-                        <i class="fa-solid fa-cloud-arrow-up"></i>
-                        <h6>Drag your new image here</h6>
-                        <p class="text-muted m-0" style="font-size: 0.85rem;">Or click to browse your files. Leave blank to keep current image.</p>
+                <div class="ws-tip-card">
+                    <div class="ws-tip-icon">
+                        <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">photo_library</span>
+                    </div>
+                    <h2>High-Quality Photos</h2>
+                    <p>Refreshing your cover photo for the season helps your listing stand out in search.</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Right Elevated Form Card -->
+        <section class="col-lg-8">
+            <div class="ws-form-card">
+                <header class="ws-form-header">
+                    <h1>Edit your listing</h1>
+                    <p>Update pricing, photos, or location details for <%= listing.title %>.</p>
+                </header>
+
+                <form method="POST" action="/listings/<%= listing._id %>?_method=PUT" novalidate class="needs-validation" enctype="multipart/form-data">
+
+                    <!-- Property Title -->
+                    <div class="mb-3">
+                        <label for="title" class="form-label ws-field-label">Property Title</label>
+                        <input type="text" name="title" value="<%= listing.title %>" class="form-control ws-input" id="title" placeholder="Property Title" required>
+                        <div class="invalid-feedback">Please enter a valid title.</div>
                     </div>
 
-                    <img id="imagePreview" src="" alt="New Image Preview">
+                    <!-- Property Description -->
+                    <div class="mb-3">
+                        <label for="description" class="form-label ws-field-label">Property Description</label>
+                        <textarea name="description" class="form-control ws-input" id="description" rows="4" placeholder="Property Description" required><%= listing.description %></textarea>
+                        <div class="invalid-feedback">Please provide a short description.</div>
+                    </div>
 
-                    <!-- Changed name="listing[image]" to name="image" -->
-                    <input type="file" name="image" id="image" accept="image/*">
-                    <div class="invalid-feedback d-block mt-2" style="display: none;">Please select a valid image file.</div>
-                </div>
+                    <!-- Current Cover Image Preview Card -->
+                    <div class="ws-current-cover-card">
+                        <img src="<%= listing.image.url %>" alt="Current Image" class="ws-current-cover-img">
+                        <div>
+                            <h6 class="m-0 fw-semibold" style="font-size: 0.875rem; color: var(--ws-primary);">Current Cover Image</h6>
+                            <p class="text-muted m-0" style="font-size: 0.8rem;">This is currently visible to guests.</p>
+                        </div>
+                    </div>
 
-                <div class="row g-3 mb-4">
-                    <div class="col-md-6">
-                        <div class="price-group">
-                            <div class="price-symbol"><i class="fa-solid fa-indian-rupee-sign"></i></div>
-                            <div class="form-floating price-input-floating">
-                                <!-- Changed name="listing[price]" to name="price" -->
+                    <!-- Dashed Replacement Upload Zone -->
+                    <div class="mb-3">
+                        <div class="ws-upload-zone" id="uploadZone">
+                            <div id="uploadContent" class="d-flex flex-column align-items-center gap-1">
+                                <span class="material-symbols-outlined mb-1" style="font-size: 26px; color: var(--ws-coral);" aria-hidden="true">cloud_upload</span>
+                                <span class="fw-semibold" style="font-size: 0.875rem; color: var(--ws-primary);">Drop a new cover image to replace</span>
+                                <span class="text-muted" style="font-size: 0.78rem;">Or click to browse. Leave blank to keep current image.</span>
+                            </div>
+
+                            <img id="imagePreview" src="" alt="New Image Preview">
+
+                            <input type="file" name="image" id="image" accept="image/*">
+                            <div class="invalid-feedback mt-2" style="display: none;">Please select a valid image file.</div>
+                        </div>
+                    </div>
+
+                    <!-- 2-Column Row: Price + AI Pricing & Category -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="price" class="form-label ws-field-label">Price per night</label>
+                            <div class="ws-price-group">
+                                <span class="ws-price-prefix">&#8377;</span>
                                 <input type="number" name="price" value="<%= listing.price %>" class="form-control" id="price" placeholder="Price" required>
-                                <label for="price">Price per night</label>
-                                <div class="invalid-feedback px-2">Price should be valid</div>
+                            </div>
+                            <div class="mt-2">
+                                <button type="button" class="ws-ai-trigger-btn" id="btn-ai-suggest">
+                                    <span class="material-symbols-outlined" style="font-size: 16px;" aria-hidden="true">auto_awesome</span>
+                                    <span>Get AI Price Suggestion</span>
+                                </button>
                             </div>
                         </div>
-                        <div class="d-flex justify-content-between align-items-center mt-2 px-1">
-                            <small class="text-muted" style="font-size: 0.75rem;">Not sure what to charge?</small>
-                            <button type="button" class="btn btn-sm btn-outline-dark py-1 px-2 border-secondary-subtle" id="btn-ai-suggest" style="border-radius: 8px; font-weight: 600; font-size: 0.75rem;">
-                                <i class="fa-solid fa-wand-magic-sparkles" style="color: #fe424d; margin-right: 4px;"></i> Get AI Price Suggestion
-                            </button>
-                        </div>
-                    </div>
 
-                    <div class="col-md-6">
-                        <div class="form-floating">
-                            <!-- Changed name="listing[category]" to name="category" -->
-                            <select name="category" class="form-select" id="category" required>
+                        <div class="col-md-6">
+                            <label for="category" class="form-label ws-field-label">Category</label>
+                            <select name="category" class="form-select ws-input" id="category" required>
                                 <option value="Trending" <%= listing.category === 'Trending' ? 'selected' : '' %>>Trending</option>
                                 <option value="Room" <%= listing.category === 'Room' ? 'selected' : '' %>>Room</option>
                                 <option value="Beach" <%= listing.category === 'Beach' ? 'selected' : '' %>>Beach</option>
@@ -417,77 +471,75 @@
                                 <option value="Boats" <%= listing.category === 'Boats' ? 'selected' : '' %>>Boats</option>
                                 <option value="Mountains" <%= listing.category === 'Mountains' ? 'selected' : '' %>>Mountains</option>
                                 <option value="Top cities" <%= listing.category === 'Top cities' ? 'selected' : '' %>>Top cities</option>
-                                <option value="Bed & Breakfasts" <%= listing.category === 'Bed & Breakfasts' ? 'selected' : '' %>>Bed & Breakfasts</option>
+                                <option value="Bed & Breakfasts" <%= listing.category === 'Bed & Breakfasts' ? 'selected' : '' %>>Bed &amp; Breakfasts</option>
                                 <option value="Golfing" <%= listing.category === 'Golfing' ? 'selected' : '' %>>Golfing</option>
                                 <option value="Creative spaces" <%= listing.category === 'Creative spaces' ? 'selected' : '' %>>Creative spaces</option>
                                 <option value="Towers" <%= listing.category === 'Towers' ? 'selected' : '' %>>Towers</option>
                             </select>
-                            <label for="category">Category</label>
-                            <div class="invalid-feedback px-2">Please select a category</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="row g-3 mb-2">
-                    <div class="col-md-6">
-                        <div class="form-floating">
-                            <!-- Changed name="listing[location]" to name="location" -->
-                            <input type="text" name="location" value="<%= listing.location %>" class="form-control" id="location" placeholder="Location" required>
-                            <label for="location">City / Location</label>
-                            <div class="invalid-feedback px-2">Location should be valid</div>
+                            <div class="invalid-feedback">Please select a category.</div>
                         </div>
                     </div>
 
-                    <div class="col-md-6">
-                        <div class="form-floating">
-                            <!-- Changed name="listing[country]" to name="country" -->
-                            <input type="text" name="country" value="<%= listing.country %>" class="form-control" id="country" placeholder="Country" required>
-                            <label for="country">Country</label>
-                            <div class="invalid-feedback px-2">Country name should be valid</div>
+                    <!-- 2-Column Row: City & Country -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="location" class="form-label ws-field-label">City / Location</label>
+                            <input type="text" name="location" value="<%= listing.location %>" class="form-control ws-input" id="location" placeholder="Location" required>
+                            <div class="invalid-feedback">Location should be valid.</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="country" class="form-label ws-field-label">Country</label>
+                            <input type="text" name="country" value="<%= listing.country %>" class="form-control ws-input" id="country" placeholder="Country" required>
+                            <div class="invalid-feedback">Country name should be valid.</div>
                         </div>
                     </div>
-                </div>
 
-                <div class="form-floating mb-4">
-                    <input type="text" name="address" value="<%= listing.address || '' %>" class="form-control" id="address" placeholder="Address" required>
-                    <label for="address">Exact Address</label>
-                    <div class="invalid-feedback px-2">Please enter the exact address for mapping.</div>
-                </div>
+                    <!-- Exact Address -->
+                    <div class="mb-3">
+                        <label for="address" class="form-label ws-field-label">Exact Address</label>
+                        <input type="text" name="address" value="<%= listing.address || '' %>" class="form-control ws-input" id="address" placeholder="Address" required>
+                        <div class="invalid-feedback">Please enter the exact address for mapping.</div>
+                    </div>
 
-                <!-- Map Location Picker (Optional) -->
-                <div class="mb-4">
-                    <label class="form-label fw-bold mb-1"><i class="fa-solid fa-map-location-dot text-danger me-2"></i>Pin Location on Map (Optional)</label>
-                    <p class="text-muted mb-2" style="font-size: 0.85rem; line-height: 1.4;">
-                        Search or type the address, city, and country above, and the map will center on that area. Then, click directly on the map to pin the exact location of your property. If left unpinned, we will automatically locate it.
-                    </p>
-                    
-                    <!-- Hidden inputs for manual coordinates -->
-                    <input type="hidden" name="latitude" id="latInput" value="<%= listing.geometry && listing.geometry.coordinates ? listing.geometry.coordinates[1] : '' %>">
-                    <input type="hidden" name="longitude" id="lngInput" value="<%= listing.geometry && listing.geometry.coordinates ? listing.geometry.coordinates[0] : '' %>">
+                    <!-- Interactive Map Location Picker -->
+                    <div class="mb-3">
+                        <label class="form-label ws-field-label d-flex align-items-center gap-1.5">
+                            <span class="material-symbols-outlined me-1" style="font-size: 18px; color: var(--ws-coral);" aria-hidden="true">location_on</span>
+                            <span>Pin Location on Map (Optional)</span>
+                        </label>
+                        <p class="text-muted mb-2" style="font-size: 0.8rem; line-height: 1.4;">
+                            Type the address, city, and country above to center the map, then click directly on the map to pin the exact location. If left unpinned, we will automatically locate it.
+                        </p>
 
-                    <!-- Map Libre Assets -->
-                    <link rel="stylesheet" href="/vendor/maplibre-gl/maplibre-gl.css">
-                    <script src="/vendor/maplibre-gl/maplibre-gl.js"></script>
+                        <input type="hidden" name="latitude" id="latInput" value="<%= listing.geometry && listing.geometry.coordinates ? listing.geometry.coordinates[1] : '' %>">
+                        <input type="hidden" name="longitude" id="lngInput" value="<%= listing.geometry && listing.geometry.coordinates ? listing.geometry.coordinates[0] : '' %>">
 
-                    <div class="position-relative overflow-hidden" style="border: 1px solid #b0b0b0; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.02);">
-                        <div id="manualMapPicker" style="width: 100%; height: 320px; background-color: #fafafa;"></div>
-                        
-                        <!-- Pinned coordinate badge -->
-                        <div id="pickerCoordBadge" class="position-absolute bottom-0 start-0 m-3 p-2 bg-white rounded shadow-sm d-none" style="z-index: 10; font-size: 0.8rem; border: 1px solid #ebebeb; display: flex; align-items: center; gap: 8px;">
-                            <span class="fw-bold text-dark"><i class="fa-solid fa-location-dot text-danger"></i> Pinned:</span> 
-                            <span id="pickerCoordText" class="text-muted"></span>
-                            <button type="button" id="clearPinBtn" class="btn btn-sm btn-link text-danger p-0 ms-2 fw-bold text-decoration-none" style="font-size: 0.8rem;">Clear Pin</button>
+                        <link rel="stylesheet" href="/vendor/maplibre-gl/maplibre-gl.css">
+                        <script src="/vendor/maplibre-gl/maplibre-gl.js"></script>
+
+                        <div class="ws-map-picker-frame">
+                            <div id="manualMapPicker"></div>
+
+                            <div id="pickerCoordBadge" class="ws-coord-badge d-none">
+                                <span class="material-symbols-outlined" style="font-size: 16px; color: var(--ws-coral);" aria-hidden="true">location_on</span>
+                                <span class="text-dark">Pinned:</span>
+                                <span id="pickerCoordText" class="text-muted"></span>
+                                <button type="button" id="clearPinBtn" class="btn btn-link p-0 ms-1 fw-semibold text-decoration-none" style="font-size: 0.75rem; color: var(--ws-coral-hover);">Clear Pin</button>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="btn-actions">
-                    <a href="/listings/<%= listing._id %>" class="btn-cancel">Cancel editing</a>
-                    <button type="submit" class="btn-save">Save Changes</button>
-                </div>
+                    <!-- Form Footer -->
+                    <div class="ws-form-footer">
+                        <a href="/listings/<%= listing._id %>" class="ws-btn-cancel-link">Cancel editing</a>
+                        <button type="submit" class="ws-btn-submit">Save Changes</button>
+                    </div>
 
-            </form>
-        </div>
+                </form>
+            </div>
+        </section>
+
     </div>
 </div>
 
@@ -495,50 +547,46 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        const imageInput = document.getElementById('image');
-        const imagePreview = document.getElementById('imagePreview');
-        const uploadContent = document.getElementById('uploadContent');
+        const imageInput = document.getElementById("image");
+        const imagePreview = document.getElementById("imagePreview");
+        const uploadContent = document.getElementById("uploadContent");
 
-        imageInput.addEventListener('change', function(event) {
+        imageInput.addEventListener("change", function (event) {
             const file = event.target.files[0];
-            
+
             if (file) {
-                // Ensure it's an image
-                if (!file.type.startsWith('image/')) {
-                    const feedback = document.querySelector('#uploadZone .invalid-feedback');
+                if (!file.type.startsWith("image/")) {
+                    const feedback = document.querySelector("#uploadZone .invalid-feedback");
                     if (feedback) {
-                        feedback.textContent = 'Please select a valid image file.';
-                        feedback.style.display = 'block';
+                        feedback.textContent = "Please select a valid image file.";
+                        feedback.style.display = "block";
                     }
-                    imageInput.value = ''; // Clear the input
+                    imageInput.value = "";
                     imagePreview.src = "";
-                    imagePreview.style.display = 'none';
-                    uploadContent.style.display = 'block';
+                    imagePreview.style.display = "none";
+                    uploadContent.style.display = "flex";
                     return;
                 } else {
-                    const feedback = document.querySelector('#uploadZone .invalid-feedback');
+                    const feedback = document.querySelector("#uploadZone .invalid-feedback");
                     if (feedback) {
-                        feedback.style.display = 'none';
+                        feedback.style.display = "none";
                     }
                 }
 
-                // Read and display the image
                 const reader = new FileReader();
-                reader.onload = function(e) {
+                reader.onload = function (e) {
                     imagePreview.src = e.target.result;
-                    imagePreview.style.display = 'block';
-                    uploadContent.style.display = 'none'; // Hide the default text/icon
-                }
+                    imagePreview.style.display = "block";
+                    uploadContent.style.display = "none";
+                };
                 reader.readAsDataURL(file);
             } else {
-                // Reset if user cancels file selection
                 imagePreview.src = "";
-                imagePreview.style.display = 'none';
-                uploadContent.style.display = 'block';
+                imagePreview.style.display = "none";
+                uploadContent.style.display = "flex";
             }
         });
 
-        // Initialize Map Picker with pre-existing coordinates if any
         if (document.getElementById("manualMapPicker")) {
             const existingGeom = <%- (listing.geometry && listing.geometry.coordinates) ? JSON.stringify(listing.geometry) : 'null' %>;
             const hasExisting = existingGeom && existingGeom.coordinates && existingGeom.coordinates.length === 2;
@@ -554,7 +602,7 @@
                 zoom: zoom
             });
 
-            pickerMap.addControl(new maplibregl.NavigationControl(), 'top-right');
+            pickerMap.addControl(new maplibregl.NavigationControl(), "top-right");
 
             let pickerMarker = null;
             const latInput = document.getElementById("latInput");
@@ -563,7 +611,6 @@
             const coordText = document.getElementById("pickerCoordText");
             const clearPinBtn = document.getElementById("clearPinBtn");
 
-            // Setup initial marker if geometry exists
             if (hasExisting) {
                 const lng = existingGeom.coordinates[0];
                 const lat = existingGeom.coordinates[1];
@@ -574,7 +621,6 @@
                 coordBadge.classList.remove("d-none");
             }
 
-            // Click map to pin location
             pickerMap.on("click", function (e) {
                 const lng = e.lngLat.lng;
                 const lat = e.lngLat.lat;
@@ -594,7 +640,6 @@
                 coordBadge.classList.remove("d-none");
             });
 
-            // Clear pinned location
             clearPinBtn.addEventListener("click", function () {
                 latInput.value = "";
                 lngInput.value = "";
@@ -605,7 +650,6 @@
                 coordBadge.classList.add("d-none");
             });
 
-            // Auto fly map to area when user edits address components
             const addressInput = document.getElementById("address");
             const locationInput = document.getElementById("location");
             const countryInput = document.getElementById("country");
@@ -642,7 +686,6 @@
                 }
             };
 
-            // Trigger when fields lose focus or change
             addressInput.addEventListener("change", flyToSearchedArea);
             locationInput.addEventListener("change", flyToSearchedArea);
             countryInput.addEventListener("change", flyToSearchedArea);

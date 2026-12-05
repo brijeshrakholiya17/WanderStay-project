@@ -193,7 +193,8 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     
     // Initialize MapLibre
-    if (document.getElementById("mapCanvas")) {
+    const mapCanvasEl = document.getElementById("mapCanvas");
+    if (mapCanvasEl) {
         map = new maplibregl.Map({
             container: "mapCanvas",
             style: "https://tiles.openfreemap.org/styles/liberty",
@@ -203,9 +204,21 @@ document.addEventListener("DOMContentLoaded", function () {
         
         // Add navigation controls
         map.addControl(new maplibregl.NavigationControl(), 'top-right');
+
+        // Keep MapLibre canvas synced across mobile/tablet/desktop viewport & container changes
+        if (typeof ResizeObserver !== "undefined") {
+            const resizeObserver = new ResizeObserver(() => {
+                if (map) map.resize();
+            });
+            resizeObserver.observe(mapCanvasEl);
+        }
+        window.addEventListener("resize", () => {
+            if (map) map.resize();
+        });
         
         map.on("load", function () {
             mapLoaded = true;
+            map.resize();
             
             // Add Source
             map.addSource("listings-src", {
@@ -250,7 +263,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 filter: ["has", "point_count"],
                 layout: {
                     "text-field": "{point_count}",
-                    "text-font": ["Open Sans Bold", "Arial HTML5 Bold"],
+                    "text-font": ["Noto Sans Bold"],
                     "text-size": 12
                 },
                 paint: {

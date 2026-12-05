@@ -1,424 +1,328 @@
-<% var currUser=typeof currUser !=='undefined' ? currUser : null; %>
+<%
+    var currUser = typeof currUser !== 'undefined' ? currUser : null;
+    var searchVal = typeof search !== 'undefined' && search ? search : '';
+    var userInitials = currUser && currUser.username
+        ? currUser.username.slice(0, 2).toUpperCase()
+        : '';
+%>
 
-    <style>
-        /* --- Ultra-Slim Navbar Base --- */
-        .premium-navbar {
-            background-color: transparent;
-            transition: padding 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-            padding: 0.25rem 0;
-            z-index: 1050;
-        }
+<nav class="ws-navbar" id="mainNavbar">
+    <div class="ws-nav-inner">
+        <!-- Left: Compass Brand + Home -->
+        <div class="ws-nav-left">
+            <a class="ws-brand" href="/listings" aria-label="WanderStay Home">
+                <svg class="ws-brand-icon" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.5"></circle>
+                    <polygon points="16,7 19.5,14.5 27,16 19.5,17.5 16,25 12.5,17.5 5,16 12.5,14.5" fill="currentColor"></polygon>
+                    <circle cx="16" cy="16" r="2.2" fill="#FAF9F6"></circle>
+                </svg>
+                <span class="ws-brand-text">WanderStay</span>
+            </a>
+            <a class="ws-nav-home d-none d-md-inline-flex" href="/listings">Home</a>
+        </div>
 
-        .premium-navbar.scrolled {
-            background-color: #ffffff !important;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
-            padding: 0.15rem 0;
-        }
-
-        /* --- Cross-Device Flex Layout --- */
-        .nav-container-custom {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            width: 100%;
-            gap: 0.8rem;
-        }
-
-        /* --- Left Menu (Logo + Home Link) --- */
-        .left-menu {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            /* Space between Logo and Home link */
-        }
-
-        .brand-logo {
-            display: flex;
-            align-items: center;
-            text-decoration: none;
-        }
-
-        .brand-logo i {
-            color: #fe424d;
-            font-size: 1.6rem;
-            transition: transform 0.3s ease;
-        }
-
-        .brand-logo:hover i {
-            transform: rotate(20deg) scale(1.1);
-        }
-
-        /* --- Center Search Pill --- */
-        .search-wrapper {
-            flex: 2;
-            display: flex;
-            justify-content: center;
-        }
-
-        .search-pill {
-            display: flex;
-            align-items: center;
-            background-color: white;
-            border: 1px solid #dddddd;
-            border-radius: 40px;
-            padding: 0.5rem 0.6rem 0.5rem 1.5rem;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            width: 100%;
-            max-width: 350px;
-        }
-
-        .search-pill:hover,
-        .search-pill:focus-within {
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-            max-width: 370px;
-        }
-
-        .search-pill input {
-            border: none !important;
-            box-shadow: none !important;
-            background: transparent !important;
-            padding: 0;
-            font-weight: 500;
-            font-size: 1rem;
-            width: 100%;
-        }
-
-        .btn-search {
-            width: 38px !important;
-            height: 38px !important;
-            background-color: #fe424d !important;
-            border-radius: 50% !important;
-            color: white !important;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background-color 0.2s ease;
-            flex-shrink: 0;
-            border: none;
-            font-size: 0.9rem;
-        }
-
-        .btn-search:hover {
-            background-color: #d9353f !important;
-        }
-
-        /* --- Right Actions Menu --- */
-        .right-menu {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 0.4rem;
-        }
-
-        /* Shared style for all premium text links (Home, Add Listing) */
-        .premium-link {
-            color: #222222;
-            font-weight: 600;
-            font-size: 0.9rem;
-            text-decoration: none;
-            padding: 0.4rem 0.6rem;
-            border-radius: 20px;
-            transition: background-color 0.2s ease;
-            white-space: nowrap;
-        }
-
-        .premium-link:hover {
-            background-color: #f1f1f1;
-        }
-
-        /* --- Profile Pill --- */
-        .profile-pill {
-            display: flex;
-            align-items: center;
-            gap: 0.8rem;
-            padding: 0.4rem 0.5rem 0.4rem 1rem;
-            border: 1px solid #dddddd;
-            border-radius: 30px;
-            background-color: white;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .profile-pill:hover {
-            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
-        }
-
-        .profile-pill .bars {
-            color: #555;
-            font-size: 1.1rem;
-        }
-
-        .profile-pill .avatar {
-            background-color: #717171;
-            color: white;
-            border-radius: 50%;
-            width: 32px;
-            height: 32px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.1rem;
-        }
-
-        /* Dropdown */
-        .custom-dropdown-menu {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-            padding: 0.4rem 0;
-            min-width: 200px;
-            margin-top: 0.5rem !important;
-        }
-
-        .custom-dropdown-menu .dropdown-item {
-            padding: 0.4rem 1rem;
-            font-weight: 500;
-            color: #222;
-            font-size: 0.85rem;
-        }
-
-        .custom-dropdown-menu .dropdown-item:hover {
-            background-color: #f8f9fa;
-        }
-
-        .language-container {
-            display: flex;
-            align-items: center;
-            border-radius: 30px;
-            padding: 0.3rem;
-            cursor: pointer;
-        }
-
-        .language-container:hover {
-            background-color: #f1f1f1;
-        }
-
-        .language-label i {
-            font-size: 0.85rem;
-        }
-
-        /* --- MOBILE COMPRESSION --- */
-        @media (max-width: 768px) {
-            .premium-navbar {
-                padding: 0.3rem 0 !important;
-            }
-
-            .premium-navbar.scrolled {
-                padding: 0.2rem 0 !important;
-            }
-
-            .nav-container-custom {
-                gap: 0.4rem;
-            }
-
-            .left-menu {
-                gap: 0.4rem;
-            }
-
-            .brand-logo i {
-                font-size: 1.5rem;
-            }
-
-            .search-pill {
-                padding: 0.3rem 0.4rem 0.3rem 1rem;
-            }
-
-            .search-pill input {
-                font-size: 0.9rem;
-            }
-
-            .btn-search {
-                width: 32px !important;
-                height: 32px !important;
-                font-size: 0.8rem;
-            }
-
-            .profile-pill {
-                padding: 0.3rem 0.4rem 0.3rem 0.8rem;
-                gap: 0.5rem;
-            }
-
-            .profile-pill .bars {
-                font-size: 0.9rem;
-            }
-
-            .profile-pill .avatar {
-                width: 28px;
-                height: 28px;
-                font-size: 0.9rem;
-            }
-
-            /* Hide text links on mobile to save space */
-            .premium-link {
-                display: none !important;
-            }
-
-            .language-container {
-                display: none;
-            }
-        }
-    </style>
-
-    <nav class="navbar premium-navbar sticky-top border-bottom" id="mainNavbar">
-        <div class="container-fluid px-1 px-md-3">
-
-            <div class="nav-container-custom">
-
-                <div class="left-menu">
-                    <a class="brand-logo" href="/listings">
-                        <i id="compass" class="fa-regular fa-compass"></i>
-                    </a>
-                    <a class="premium-link d-none d-md-block" href="/listings">Home</a>
+        <!-- Center: Tablet & Desktop Pill Search Bar (Visible on /listings) -->
+        <div class="ws-search-wrapper d-none d-md-flex" id="menuSearchWrapper">
+            <form class="needs-validation m-0 w-100 d-flex justify-content-center" novalidate method="get" action="/listings/">
+                <div class="ws-search-pill">
+                    <input
+                        class="form-control"
+                        type="search"
+                        placeholder="Search destinations, stays, or categories..."
+                        aria-label="Search destinations, stays, or categories"
+                        name="search"
+                        value="<%= searchVal %>"
+                        required
+                    >
+                    <button class="ws-search-btn" type="submit" aria-label="Search stays">
+                        <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">search</span>
+                    </button>
                 </div>
+            </form>
+        </div>
 
-                <div class="search-wrapper" id="menuSearchWrapper">
-                    <form class="needs-validation m-0 w-100 d-flex justify-content-center" novalidate method="get"
-                        action='/listings/'>
-                        <div class="search-pill">
-                            <input class="form-control" type="search" placeholder="Search..." aria-label="Search"
-                                name="search" value="<%= typeof search !== 'undefined' ? search : '' %>" required>
-                            <button class="btn-search" type="submit"><i
-                                    class="fa-solid fa-magnifying-glass"></i></button>
-                        </div>
-                    </form>
-                </div>
+        <!-- Right: Map View, Add new listing, Language, Profile Pill -->
+        <div class="ws-nav-right">
+            <a class="ws-nav-pill-link d-none d-lg-inline-flex" id="navMapLink" href="/listings/map">
+                <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">map</span>
+                <span>Map View</span>
+            </a>
 
-                <div class="right-menu">
+            <a class="ws-nav-pill-link d-none d-lg-inline-flex nav-add-listing-btn" href="/listings/new">
+                <span>Add new listing</span>
+            </a>
 
-                    <a class="premium-link d-none d-md-block" href="/listings/map">Map View</a>
-                    <a class="premium-link d-none d-md-block nav-add-listing-btn" href="/listings/new">Add new
-                        listing</a>
-
-
-                    <div class="dropdown">
-                        <div class="profile-pill" data-bs-toggle="dropdown" aria-expanded="false"
-                            data-bs-auto-close="outside">
-                            <i class="fa-solid fa-bars bars"></i>
-                            <div class="avatar">
-                                <i class="fa-solid fa-user"></i>
+            <!-- Tablet & Desktop Language Switcher Dropdown -->
+            <div class="dropdown d-none d-md-block">
+                <button
+                    type="button"
+                    class="ws-icon-btn"
+                    data-bs-toggle="dropdown"
+                    data-bs-auto-close="outside"
+                    aria-expanded="false"
+                    aria-label="Select Language"
+                    title="Select Language"
+                >
+                    <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">language</span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end ws-dropdown-menu p-2">
+                    <div class="ws-lang-box m-0 border-0 bg-transparent p-1">
+                        <span class="ws-lang-label">
+                            <span class="material-symbols-outlined" style="font-size: 15px;" aria-hidden="true">translate</span>
+                            Select Language
+                        </span>
+                        <div id="desktop-lang-container">
+                            <div id="translate-wrapper" class="custom-translate">
+                                <div id="google_translate_element"></div>
                             </div>
                         </div>
-
-                        <ul class="dropdown-menu dropdown-menu-end custom-dropdown-menu">
-                            <li class="d-md-none"><a class="dropdown-item fw-bold" href="/listings"><i
-                                        class="fa-solid fa-house me-2"></i> Home</a></li>
-                            <li class="d-md-none"><a class="dropdown-item fw-bold" href="/listings/map"><i
-                                        class="fa-solid fa-map me-2"></i> Map View</a></li>
-                            <li class="d-md-none">
-                                <hr class="dropdown-divider">
-                            </li>
-
-                            <% if(!currUser) { %>
-                                <li><a class="dropdown-item fw-bold" href="/signup">Sign up</a></li>
-                                <li><a class="dropdown-item" href="/login">Log in</a></li>
-                                <% } else { %>
-                                    <li><a class="dropdown-item fw-bold" href="#">Messages</a></li>
-                                    <li><a class="dropdown-item fw-bold" href="/bookings/my">Trips</a></li>
-                                    <li><a class="dropdown-item" href="/listings/wishlist">Wishlists</a></li>
-                                    <% } %>
-
-                                        <li>
-                                            <hr class="dropdown-divider">
-                                        </li>
-
-                                        <li class="d-none d-md-block nav-add-listing-btn"><a class="dropdown-item"
-                                                href="/listings/new">Add new listing</a></li>
-                                        <li class="d-none d-md-block"><a class="dropdown-item" href="#">Help Center</a>
-                                        </li>
-
-                                        <li class="d-md-none nav-add-listing-btn"><a class="dropdown-item"
-                                                href="/listings/new">Add new listing</a></li>
-                                        <li class="d-md-none"><a class="dropdown-item" href="#">Help Center</a></li>
-
-                                        <li class="d-md-none px-3 py-2 mx-2 mt-2"
-                                            style="background-color: #f8f9fa; border-radius: 10px;">
-                                            <span class="d-block mb-1 fw-bold"
-                                                style="font-size: 0.8rem; color: #555;"><i
-                                                    class="fa-solid fa-globe me-1"></i> Select Language</span>
-                                            <div id="mobile-lang-container"></div>
-                                        </li>
-
-                                        <% if(currUser) { %>
-                                            <li>
-                                                <hr class="dropdown-divider">
-                                            </li>
-                                            <li><a class="dropdown-item" href="/logout">Log out</a></li>
-                                            <% } %>
-                        </ul>
                     </div>
                 </div>
             </div>
 
+            <!-- Profile Pill & Account Dropdown -->
+            <div class="dropdown">
+                <button
+                    type="button"
+                    class="ws-profile-pill"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                    data-bs-auto-close="outside"
+                    aria-label="Account menu"
+                >
+                    <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">menu</span>
+                    <span class="ws-profile-avatar">
+                        <% if (currUser && userInitials) { %>
+                            <%= userInitials %>
+                        <% } else { %>
+                            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">person</span>
+                        <% } %>
+                    </span>
+                </button>
+
+                <ul class="dropdown-menu dropdown-menu-end ws-dropdown-menu">
+                    <li class="d-md-none">
+                        <a class="dropdown-item fw-semibold" href="/listings">
+                            <span class="material-symbols-outlined" aria-hidden="true">home</span>
+                            <span>Home</span>
+                        </a>
+                    </li>
+                    <li class="d-lg-none">
+                        <a class="dropdown-item fw-semibold" href="/listings/map">
+                            <span class="material-symbols-outlined" aria-hidden="true">map</span>
+                            <span>Map View</span>
+                        </a>
+                    </li>
+                    <li class="d-lg-none"><hr class="ws-dropdown-divider"></li>
+
+                    <% if (!currUser) { %>
+                        <li>
+                            <a class="dropdown-item fw-bold" href="/signup">
+                                <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+                                <span>Sign up</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/login">
+                                <span class="material-symbols-outlined" aria-hidden="true">login</span>
+                                <span>Log in</span>
+                            </a>
+                        </li>
+                    <% } else { %>
+                        <li>
+                            <a class="dropdown-item fw-semibold" href="#">
+                                <span class="material-symbols-outlined" aria-hidden="true">chat_bubble_outline</span>
+                                <span>Messages</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item fw-semibold" href="/bookings/my">
+                                <span class="material-symbols-outlined" aria-hidden="true">luggage</span>
+                                <span>Trips</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item fw-semibold" href="/listings/wishlist">
+                                <span class="material-symbols-outlined" aria-hidden="true">favorite_border</span>
+                                <span>Wishlists</span>
+                            </a>
+                        </li>
+                    <% } %>
+
+                    <li><hr class="ws-dropdown-divider"></li>
+
+                    <li class="nav-add-listing-btn">
+                        <a class="dropdown-item" href="/listings/new">
+                            <span class="material-symbols-outlined" aria-hidden="true">add_home</span>
+                            <span>Add new listing</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item" href="#">
+                            <span class="material-symbols-outlined" aria-hidden="true">help_outline</span>
+                            <span>Help Center</span>
+                        </a>
+                    </li>
+
+                    <!-- Mobile-Only Google Translate Selector inside Dropdown -->
+                    <li class="d-md-none">
+                        <div class="ws-lang-box">
+                            <span class="ws-lang-label">
+                                <span class="material-symbols-outlined" style="font-size: 15px;" aria-hidden="true">language</span>
+                                Select Language
+                            </span>
+                            <div id="mobile-lang-container"></div>
+                        </div>
+                    </li>
+
+                    <% if (currUser) { %>
+                        <li><hr class="ws-dropdown-divider"></li>
+                        <li>
+                            <a class="dropdown-item ws-logout-item" href="/logout">
+                                <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+                                <span>Log out</span>
+                            </a>
+                        </li>
+                    <% } %>
+                </ul>
+            </div>
         </div>
-    </nav>
+    </div>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            // --- Navbar Scroll Effect ---
-            const navbar = document.getElementById("mainNavbar");
-            const handleScroll = () => {
-                if (window.scrollY > 5) {
-                    navbar.classList.add("scrolled");
-                } else {
-                    navbar.classList.remove("scrolled");
+    <!-- Mobile Search Strip (Shown < 768px on /listings) -->
+    <div class="ws-mobile-search-bar d-md-none" id="mobileSearchWrapper">
+        <form class="m-0" method="get" action="/listings/" id="mobileSearchForm">
+            <div class="ws-search-pill">
+                <input
+                    class="form-control"
+                    type="search"
+                    id="mobileSearchInput"
+                    placeholder="Search destinations, stays..."
+                    aria-label="Search destinations, stays"
+                    value="<%= searchVal %>"
+                >
+                <button class="ws-search-btn" type="submit" aria-label="Search stays">
+                    <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">search</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</nav>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // --- Navbar Scroll Effect ---
+        const navbar = document.getElementById("mainNavbar");
+        const handleScroll = () => {
+            if (!navbar) return;
+            if (window.scrollY > 12) {
+                navbar.classList.add("scrolled");
+            } else {
+                navbar.classList.remove("scrolled");
+            }
+        };
+        window.addEventListener("scroll", handleScroll, { passive: true });
+        handleScroll();
+
+        // --- Dynamic Language Element Mover (Desktop/Tablet >=768px vs Mobile <768px) ---
+        const translateWrapper = document.getElementById("translate-wrapper");
+        const desktopContainer = document.getElementById("desktop-lang-container");
+        const mobileContainer = document.getElementById("mobile-lang-container");
+
+        const moveLanguageWidget = () => {
+            if (!translateWrapper) return;
+            if (window.innerWidth < 768) {
+                if (mobileContainer && !mobileContainer.contains(translateWrapper)) {
+                    mobileContainer.appendChild(translateWrapper);
                 }
-            };
-            window.addEventListener("scroll", handleScroll);
-            handleScroll();
-
-            // --- Dynamic Language Element Mover ---
-            const translateWrapper = document.getElementById('translate-wrapper');
-            const desktopContainer = document.getElementById('desktop-lang-container');
-            const mobileContainer = document.getElementById('mobile-lang-container');
-
-            const moveLanguageWidget = () => {
-                if (window.innerWidth <= 768) {
-                    if (mobileContainer && !mobileContainer.contains(translateWrapper)) {
-                        mobileContainer.appendChild(translateWrapper);
-                    }
-                } else {
-                    if (desktopContainer && !desktopContainer.contains(translateWrapper)) {
-                        desktopContainer.appendChild(translateWrapper);
-                    }
-                }
-            };
-
-            window.addEventListener('resize', moveLanguageWidget);
-            moveLanguageWidget();
-
-            // --- Contextual Show/Hide Logic based on URL ---
-            const currentPath = window.location.pathname;
-
-            // Hide Search Bar if not on home page
-            const searchWrapper = document.getElementById('menuSearchWrapper');
-            if (searchWrapper) {
-                if (currentPath === '/listings') {
-                    searchWrapper.style.display = 'flex';
-                } else {
-                    searchWrapper.style.display = 'none';
+            } else {
+                if (desktopContainer && !desktopContainer.contains(translateWrapper)) {
+                    desktopContainer.appendChild(translateWrapper);
                 }
             }
+        };
 
-            // Hide "Add new listing" if user is already on the new listing page
-            if (currentPath === '/listings/new') {
-                const addListingBtns = document.querySelectorAll('.nav-add-listing-btn');
-                addListingBtns.forEach(btn => {
-                    btn.style.setProperty('display', 'none', 'important');
-                });
+        window.addEventListener("resize", moveLanguageWidget);
+        moveLanguageWidget();
+
+        // --- Contextual Show/Hide Logic based on URL ---
+        const currentPath = window.location.pathname;
+        const isExplorePage = currentPath === "/listings" || currentPath === "/listings/" || currentPath === "/";
+
+        const searchWrapper = document.getElementById("menuSearchWrapper");
+        const mobileSearchWrapper = document.getElementById("mobileSearchWrapper");
+
+        if (searchWrapper) {
+            if (isExplorePage) {
+                searchWrapper.style.removeProperty("display");
+            } else {
+                searchWrapper.style.setProperty("display", "none", "important");
             }
-        });
-
-        // --- Google Translate Initialization ---
-        function googleTranslateElementInit() {
-            new google.translate.TranslateElement({
-                pageLanguage: 'en',
-                includedLanguages: 'en,hi,fr,es,de,zh,ar,ru',
-                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-            }, 'google_translate_element');
         }
-    </script>
-    <script type="text/javascript"
-        src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+        if (mobileSearchWrapper) {
+            if (isExplorePage) {
+                mobileSearchWrapper.style.removeProperty("display");
+            } else {
+                mobileSearchWrapper.style.setProperty("display", "none", "important");
+            }
+        }
+
+        // Sync Mobile & Desktop Search Inputs seamlessly
+        const desktopSearchInput = document.querySelector('#menuSearchWrapper input[name="search"]');
+        const mobileSearchInput = document.getElementById("mobileSearchInput");
+        const mobileSearchForm = document.getElementById("mobileSearchForm");
+
+        const urlSearchParam = new URLSearchParams(window.location.search).get("search");
+        if (mobileSearchInput && urlSearchParam && !mobileSearchInput.value) {
+            mobileSearchInput.value = urlSearchParam;
+        }
+
+        if (desktopSearchInput && mobileSearchInput) {
+            mobileSearchInput.addEventListener("input", function () {
+                desktopSearchInput.value = this.value;
+                desktopSearchInput.dispatchEvent(new Event("input", { bubbles: true }));
+            });
+
+            desktopSearchInput.addEventListener("input", function () {
+                if (mobileSearchInput.value !== this.value) {
+                    mobileSearchInput.value = this.value;
+                }
+            });
+        }
+
+        if (mobileSearchForm && desktopSearchInput) {
+            mobileSearchForm.addEventListener("submit", function (e) {
+                if (isExplorePage) {
+                    e.preventDefault();
+                    desktopSearchInput.value = mobileSearchInput ? mobileSearchInput.value : "";
+                    desktopSearchInput.dispatchEvent(new Event("input", { bubbles: true }));
+                }
+            });
+        }
+
+        // Highlight Map View link when active
+        const navMapLink = document.getElementById("navMapLink");
+        if (navMapLink && currentPath === "/listings/map") {
+            navMapLink.classList.add("active");
+        }
+
+        // Hide "Add new listing" if user is already on the new listing page
+        if (currentPath === "/listings/new") {
+            const addListingBtns = document.querySelectorAll(".nav-add-listing-btn");
+            addListingBtns.forEach((btn) => {
+                btn.style.setProperty("display", "none", "important");
+            });
+        }
+    });
+
+    // --- Google Translate Initialization ---
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement({
+            pageLanguage: "en",
+            includedLanguages: "en,hi,fr,es,de,zh,ar,ru",
+            layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+        }, "google_translate_element");
+    }
+</script>
+<script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>

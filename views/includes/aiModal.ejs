@@ -1,35 +1,36 @@
-<!-- AI Price Suggestion Modal -->
+<!-- WanderStay AI Price Suggestion Modal -->
 <div class="modal fade" id="aiPriceModal" tabindex="-1" aria-labelledby="aiPriceModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px; overflow: hidden; font-family: 'Plus Jakarta Sans', sans-serif;">
-            
-            <!-- Modal Header -->
-            <div class="modal-header bg-dark text-white border-0 py-3 px-3 px-sm-4 d-flex align-items-center justify-content-between">
-                <h5 class="modal-title fw-bold m-0" id="aiPriceModalLabel" style="font-size: 1.1rem;">
-                    <i class="fa-solid fa-wand-magic-sparkles text-warning me-2 animate-pulse"></i> WanderStay AI Pricing
+    <div class="modal-dialog modal-dialog-centered modal-lg ws-ai-dialog">
+        <div class="modal-content border-0 shadow-lg ws-ai-modal-content" style="border-radius: 24px; overflow: hidden; font-family: 'Plus Jakarta Sans', sans-serif;">
+
+            <!-- Dark Slate Modal Header -->
+            <div class="modal-header border-0 py-3 px-4 d-flex align-items-center justify-content-between ws-ai-modal-header" style="background-color: #1e293b; color: #ffffff;">
+                <h5 class="modal-title fw-semibold m-0 d-flex align-items-center gap-2" id="aiPriceModalLabel" style="font-size: 1.05rem;">
+                    <span class="material-symbols-outlined animate-pulse" style="font-size: 22px; color: #fef3c7;" aria-hidden="true">auto_awesome</span>
+                    <span>WanderStay AI Pricing</span>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
 
             <!-- Modal Body -->
-            <div class="modal-body p-3 p-sm-4 bg-light">
-                
+            <div class="modal-body p-4 ws-ai-modal-body" style="background-color: #ffffff;">
+
                 <!-- STEP 1: PARAMETER INPUT -->
                 <div id="ai-step-input">
-                    <div class="alert alert-info border-0 rounded-3 mb-3 mb-sm-4" style="background-color: #f0f4f8; color: #1e3a8a; padding: 12px 16px;">
-                        <div class="d-flex align-items-start gap-2">
-                            <i class="fa-solid fa-circle-info mt-1" style="font-size: 1rem;"></i>
-                            <div>
-                                <h6 class="fw-bold mb-1" style="font-size: 0.9rem;">Fine-tune your price suggestion</h6>
-                                <p class="m-0 text-muted" style="font-size: 0.8rem; line-height: 1.4;">We've pre-filled details from your listing form. Specify a few extra parameters below to get the most accurate price suggestion.</p>
-                            </div>
+                    <div class="d-flex align-items-start gap-2.5 rounded-3 mb-4 p-3" style="background-color: #ecf1ff; color: #263143;">
+                        <span class="material-symbols-outlined mt-0.5" style="font-size: 20px; flex-shrink: 0;" aria-hidden="true">info</span>
+                        <div class="ms-2">
+                            <h6 class="fw-bold mb-1" style="font-size: 0.875rem;">Fine-tune your price suggestion</h6>
+                            <p class="m-0" style="font-size: 0.8rem; line-height: 1.45; opacity: 0.9;">
+                                We combine local seasonal demand and comparable boutique stays using details from your listing form.
+                            </p>
                         </div>
                     </div>
 
-                    <div class="row g-3 mb-3 mb-sm-4">
+                    <div class="row g-3 mb-3">
                         <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold text-dark mb-1" style="font-size: 0.9rem;">Room / Property Type</label>
-                            <select id="ai-room-type" class="form-select border-secondary-subtle py-2 px-3" style="border-radius: 10px; font-size: 0.9rem;">
+                            <label for="ai-room-type" class="form-label fw-semibold mb-1" style="font-size: 0.85rem; color: #222;">Room / Property Type</label>
+                            <select id="ai-room-type" class="form-select ws-ai-input">
                                 <option value="Entire home/apt" selected>Entire home/apt</option>
                                 <option value="Private room">Private room</option>
                                 <option value="Shared room">Shared room</option>
@@ -37,8 +38,8 @@
                             </select>
                         </div>
                         <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold text-dark mb-1" style="font-size: 0.9rem;">Current Season</label>
-                            <select id="ai-season" class="form-select border-secondary-subtle py-2 px-3" style="border-radius: 10px; font-size: 0.9rem;">
+                            <label for="ai-season" class="form-label fw-semibold mb-1" style="font-size: 0.85rem; color: #222;">Current Season</label>
+                            <select id="ai-season" class="form-select ws-ai-input">
                                 <option value="Peak Season (High demand, festivals, holidays)" selected>Peak Season (High demand)</option>
                                 <option value="Shoulder Season (Regular demand, pleasant weather)">Shoulder Season (Regular demand)</option>
                                 <option value="Off-Peak Season (Low demand, monsoon/extreme weather)">Off-Peak Season (Low demand)</option>
@@ -46,16 +47,16 @@
                         </div>
                     </div>
 
-                    <div class="mb-3 mb-sm-4">
-                        <label class="form-label fw-semibold text-dark mb-1" style="font-size: 0.9rem;">Amenities</label>
-                        <textarea id="ai-amenities" class="form-control border-secondary-subtle py-2 px-3" rows="3" style="border-radius: 10px; resize: none; font-size: 0.9rem;" placeholder="e.g. WiFi, Air Conditioning, Free Parking, Swimming Pool, Kitchen, Washing Machine, Geyser, TV"></textarea>
-                        <div class="form-text text-muted" style="font-size: 0.75rem;">List key amenities separated by commas to help the AI model compare against matching local properties.</div>
+                    <div class="mb-3">
+                        <label for="ai-amenities" class="form-label fw-semibold mb-1" style="font-size: 0.85rem; color: #222;">Amenities</label>
+                        <textarea id="ai-amenities" class="form-control ws-ai-input" rows="3" style="min-height: 88px; resize: none;" placeholder="e.g. WiFi, Air Conditioning, Free Parking, Swimming Pool, Kitchen, Washing Machine, Geyser, TV"></textarea>
+                        <div class="form-text text-muted" style="font-size: 0.75rem;">List key amenities separated by commas to compare against matching local properties.</div>
                     </div>
 
-                    <!-- Listing context summary (Read-only) -->
-                    <div class="p-3 border rounded-3 bg-white mb-3 mb-sm-4">
-                        <h6 class="fw-bold text-dark mb-2" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px;">Detected Listing Context</h6>
-                        <div class="row g-2" style="font-size: 0.8rem; line-height: 1.4;">
+                    <!-- Detected Listing Context Summary -->
+                    <div class="p-3 rounded-3 mb-4" style="background-color: #faf9f6; border: 1px solid #ebebeb;">
+                        <h6 class="fw-bold mb-2" style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; color: #717171;">Detected Listing Context</h6>
+                        <div class="row g-2" style="font-size: 0.84rem; line-height: 1.4;">
                             <div class="col-12 col-sm-6 text-muted"><strong>Title:</strong> <span id="ctx-title" class="text-dark"></span></div>
                             <div class="col-12 col-sm-6 text-muted"><strong>Category:</strong> <span id="ctx-category" class="text-dark"></span></div>
                             <div class="col-12 text-muted"><strong>Location:</strong> <span id="ctx-location" class="text-dark"></span></div>
@@ -63,93 +64,94 @@
                     </div>
 
                     <div class="d-flex flex-column-reverse flex-sm-row justify-content-sm-end gap-2">
-                        <button type="button" class="btn btn-secondary py-2 w-100 w-sm-auto" data-bs-dismiss="modal" style="border-radius: 10px; font-weight: 600; font-size: 0.9rem;">Cancel</button>
-                        <button type="button" id="btn-generate-ai" class="btn btn-danger py-2 w-100 w-sm-auto" style="background-color: #fe424d; border: none; border-radius: 10px; font-weight: 600; font-size: 0.9rem;">
-                            Generate Price Range <i class="fa-solid fa-arrow-right ms-1"></i>
+                        <button type="button" class="btn ws-ai-btn-outline w-100 w-sm-auto" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" id="btn-generate-ai" class="btn ws-ai-btn-coral w-100 w-sm-auto">
+                            Generate Price Range <span aria-hidden="true">&rarr;</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- STEP 2: LOADING SCREEN -->
-                <div id="ai-step-loading" class="d-none text-center py-4 py-sm-5">
-                    <div class="spinner-container position-relative mb-4">
-                        <div class="spinner-border text-danger" role="status" style="width: 4.5rem; height: 4.5rem; border-width: 5px;"></div>
-                        <i class="fa-solid fa-wand-magic-sparkles text-warning position-absolute translate-middle-x" style="font-size: 1.6rem; margin-top: 1.45rem; left: 50%;"></i>
+                <div id="ai-step-loading" class="d-none text-center py-5">
+                    <div class="position-relative d-inline-flex align-items-center justify-content-center mb-3" style="width: 68px; height: 68px;">
+                        <div class="spinner-border text-danger" role="status" style="width: 68px; height: 68px; border-width: 4px; color: #fe424d !important;"></div>
+                        <span class="material-symbols-outlined position-absolute" style="font-size: 24px; color: #fe424d;" aria-hidden="true">auto_awesome</span>
                     </div>
-                    <h4 class="fw-bold text-dark mb-2" style="font-size: 1.3rem;">Analyzing market pricing...</h4>
-                    <p id="loading-message" class="text-muted fs-7 mb-0 px-2 px-sm-5" style="line-height: 1.4;">Consulting real estate listings in local directory...</p>
-                    <div class="progress mt-4 mx-auto w-75 w-sm-50" style="height: 6px; border-radius: 3px; background-color: #e9ecef;">
-                        <div id="loading-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated bg-danger" role="progressbar" style="width: 10%"></div>
+                    <h4 class="fw-bold mb-2" style="font-size: 1.2rem; color: #222;">Analyzing market pricing...</h4>
+                    <p id="loading-message" class="text-muted mb-0 px-2 px-sm-5" style="font-size: 0.875rem; line-height: 1.4;">Consulting real estate listings in local directory...</p>
+                    <div class="progress mt-4 mx-auto" style="max-width: 24rem; height: 8px; border-radius: 9999px; background-color: #f1f1ee;">
+                        <div id="loading-progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 10%; background-color: #fe424d;"></div>
                     </div>
                 </div>
 
                 <!-- STEP 3: RESULTS SCREEN -->
                 <div id="ai-step-results" class="d-none">
-                    <div class="row g-3 g-sm-4 mb-3 mb-sm-4">
-                        
-                        <!-- Left suggested price card -->
+                    <div class="row g-3 mb-3">
+                        <!-- Left Suggested Price Card -->
                         <div class="col-12 col-md-5">
-                            <div class="card border-0 h-100 p-4 text-center justify-content-center shadow-sm" style="border-radius: 16px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white;">
-                                <h6 class="text-uppercase tracking-wider fw-bold text-secondary mb-2" style="font-size: 0.75rem; color: #94a3b8 !important;">Suggested Price</h6>
-                                <div class="d-flex align-items-center justify-content-center mb-1">
-                                    <span class="fs-3 fw-semibold me-1">₹</span>
-                                    <span id="res-suggested-price" class="display-6 display-md-5 fw-extrabold" style="letter-spacing: -1px;">1,500</span>
+                            <div class="h-100 p-4 d-flex flex-column justify-content-between text-center text-md-start" style="border-radius: 16px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: #ffffff;">
+                                <span class="text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.05em; color: #cbd5e1;">Suggested Price</span>
+                                <div class="my-2 tabular-nums">
+                                    <span style="font-size: 1.4rem; font-weight: 600;">&#8377;</span><span id="res-suggested-price" style="font-size: 2.15rem; font-weight: 800; letter-spacing: -0.02em;">1,500</span>
+                                    <span class="d-block" style="font-size: 0.82rem; color: #cbd5e1;">per night</span>
                                 </div>
-                                <p class="text-secondary mb-3" style="font-size: 0.8rem; color: #94a3b8 !important;">per night</p>
-                                
                                 <div>
-                                    <span id="res-confidence-badge" class="badge px-3 py-2 fs-7" style="border-radius: 20px; font-weight: 700; font-size: 0.75rem;">High Confidence</span>
+                                    <span id="res-confidence-badge" class="badge px-3 py-1.5" style="border-radius: 9999px; font-weight: 600; font-size: 0.75rem;">High Confidence</span>
                                 </div>
                             </div>
                         </div>
 
-                        <!-- Right range details -->
+                        <!-- Right Optimal Pricing Range Card -->
                         <div class="col-12 col-md-7">
-                            <div class="card border-0 p-3 p-sm-4 h-100 shadow-sm bg-white" style="border-radius: 16px;">
-                                <h6 class="fw-bold text-dark mb-3" style="font-size: 0.95rem;">Optimal Pricing Range</h6>
-                                
-                                <div class="d-flex justify-content-between align-items-center mb-1 text-muted" style="font-size: 0.8rem;">
-                                    <span>Lower Limit</span>
-                                    <span>Upper Limit</span>
-                                </div>
-                                
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <span class="fw-bold fs-6 fs-sm-5 text-dark">₹<span id="res-min-price">1,200</span></span>
-                                    <span class="fw-bold fs-6 fs-sm-5 text-dark">₹<span id="res-max-price">1,800</span></span>
-                                </div>
+                            <div class="p-4 h-100 d-flex flex-column justify-content-between" style="border-radius: 16px; background-color: #faf9f6; border: 1px solid #ebebeb;">
+                                <div>
+                                    <h6 class="fw-bold mb-3" style="font-size: 0.92rem; color: #222;">Optimal Pricing Range</h6>
 
-                                <!-- Range Visualizer bar -->
-                                <div class="position-relative mb-3 pt-2">
-                                    <div class="progress" style="height: 10px; border-radius: 5px; background-color: #f1f5f9;">
-                                        <div class="progress-bar bg-success-subtle rounded-5" role="progressbar" style="width: 100%"></div>
+                                    <div class="d-flex justify-content-between align-items-center mb-1 text-muted" style="font-size: 0.78rem;">
+                                        <span>Lower Limit</span>
+                                        <span>Upper Limit</span>
                                     </div>
-                                    <div id="range-indicator" class="position-absolute bg-danger shadow-sm border border-white" style="width: 18px; height: 18px; border-radius: 50%; top: 4px; left: 50%; cursor: pointer;" title="Suggested Price Location"></div>
+
+                                    <div class="d-flex justify-content-between align-items-center mb-3 tabular-nums">
+                                        <span class="fw-bold text-dark" style="font-size: 1.05rem;">&#8377;<span id="res-min-price">1,200</span></span>
+                                        <span class="fw-bold text-dark" style="font-size: 1.05rem;">&#8377;<span id="res-max-price">1,800</span></span>
+                                    </div>
+
+                                    <!-- Range Visualizer Bar -->
+                                    <div class="position-relative mb-3 pt-2">
+                                        <div class="progress" style="height: 8px; border-radius: 9999px; background-color: #ebebeb;">
+                                            <div class="progress-bar" role="progressbar" style="width: 100%; background-color: #222222; border-radius: 9999px;"></div>
+                                        </div>
+                                        <div id="range-indicator" class="position-absolute shadow-sm" style="width: 18px; height: 18px; border-radius: 50%; background-color: #fe424d; border: 2px solid #ffffff; top: 3px; left: 50%; cursor: pointer;" title="Suggested Price Location"></div>
+                                    </div>
                                 </div>
 
-                                <p class="text-muted mb-0" style="font-size: 0.8rem; line-height: 1.5;">
-                                    Pricing models indicate listings priced within this bracket maximize occupancy rates while preserving optimal yield.
+                                <p class="text-muted mb-0" style="font-size: 0.8rem; line-height: 1.45;">
+                                    Pricing within this bracket balances strong occupancy rates with optimal nightly yield.
                                 </p>
                             </div>
                         </div>
-
                     </div>
 
                     <!-- Market Rationales -->
-                    <div class="card border-0 p-3 p-sm-4 mb-3 mb-sm-4 shadow-sm bg-white" style="border-radius: 16px;">
-                        <h6 class="fw-bold text-dark mb-3" style="font-size: 0.95rem;"><i class="fa-solid fa-chart-line text-danger me-2"></i>AI Market Intelligence Analysis</h6>
-                        <ul id="res-analysis-list" class="list-unstyled mb-0 d-flex flex-column gap-2" style="font-size: 0.85rem; line-height: 1.5;">
+                    <div class="p-3 p-sm-4 mb-4" style="border-radius: 16px; background-color: #ffffff; border: 1px solid #ebebeb;">
+                        <h6 class="fw-bold mb-3 d-flex align-items-center gap-2" style="font-size: 0.92rem; color: #222;">
+                            <span class="material-symbols-outlined" style="font-size: 18px; color: #fe424d;" aria-hidden="true">monitoring</span>
+                            <span>AI Market Intelligence Analysis</span>
+                        </h6>
+                        <ul id="res-analysis-list" class="list-unstyled mb-0 d-flex flex-column gap-2" style="font-size: 0.84rem; line-height: 1.5; color: #222;">
                             <!-- Dynamically loaded points -->
                         </ul>
                     </div>
 
-                    <div class="d-flex flex-column flex-md-row justify-content-md-between align-items-md-center gap-3">
-                        <button type="button" id="btn-re-estimate" class="btn btn-outline-secondary py-2 w-100 w-md-auto" style="border-radius: 10px; font-weight: 600; font-size: 0.9rem;">
-                            <i class="fa-solid fa-arrow-left me-1"></i> Edit Parameters
+                    <div class="d-flex flex-column-reverse flex-md-row justify-content-md-between align-items-md-center gap-2">
+                        <button type="button" id="btn-re-estimate" class="btn ws-ai-btn-outline w-100 w-md-auto">
+                            Edit Parameters
                         </button>
                         <div class="d-flex flex-column-reverse flex-md-row gap-2 w-100 w-md-auto">
-                            <button type="button" class="btn btn-secondary py-2 w-100 w-md-auto" data-bs-dismiss="modal" style="border-radius: 10px; font-weight: 600; font-size: 0.9rem;">Keep Current</button>
-                            <button type="button" id="btn-apply-price" class="btn btn-danger py-2 w-100 w-md-auto" style="background-color: #fe424d; border: none; border-radius: 10px; font-weight: 600; font-size: 0.9rem;">
-                                Apply Suggested Price <i class="fa-solid fa-circle-check ms-1"></i>
+                            <button type="button" class="btn ws-ai-btn-ghost w-100 w-md-auto" data-bs-dismiss="modal">Keep Current</button>
+                            <button type="button" id="btn-apply-price" class="btn ws-ai-btn-coral w-100 w-md-auto">
+                                Apply Suggested Price
                             </button>
                         </div>
                     </div>
@@ -157,16 +159,16 @@
 
                 <!-- STEP 4: ERROR SCREEN -->
                 <div id="ai-step-error" class="d-none text-center py-4 py-sm-5">
-                    <i class="fa-solid fa-circle-exclamation text-danger mb-3" style="font-size: 3.5rem;"></i>
-                    <h4 class="fw-bold text-dark mb-2" style="font-size: 1.3rem;">Pricing Suggestion Notice</h4>
-                    <p id="error-message" class="text-muted fs-7 mb-4 px-2 px-sm-5" style="line-height: 1.4;">There was a temporary service delay processing your suggestion. Please check your network connection or try again.</p>
-                    <div class="d-flex flex-column flex-sm-row justify-content-center gap-2 px-3">
-                        <button type="button" id="btn-error-back" class="btn btn-outline-secondary px-4 py-2" style="border-radius: 10px; font-weight: 600; font-size: 0.9rem;">
-                            <i class="fa-solid fa-arrow-left me-1"></i> Edit Parameters
-                        </button>
-                        <button type="button" id="btn-error-retry" class="btn btn-danger px-4 py-2" style="background-color: #fe424d; border: none; border-radius: 10px; font-weight: 600; font-size: 0.9rem;">
-                            <i class="fa-solid fa-rotate-right me-1"></i> Retry Now
-                        </button>
+                    <div class="d-inline-flex align-items-center justify-content-center mb-3" style="width: 52px; height: 52px; border-radius: 50%; background-color: #fee2e2; color: #b91c1c;">
+                        <span class="material-symbols-outlined" style="font-size: 26px;" aria-hidden="true">error_outline</span>
+                    </div>
+                    <h4 class="fw-bold mb-2" style="font-size: 1.2rem; color: #222;">Pricing Suggestion Notice</h4>
+                    <p id="error-message" class="text-muted mb-4 px-2 px-sm-5" style="font-size: 0.875rem; line-height: 1.45;">
+                        There was a temporary service delay processing your suggestion. Please adjust your parameters or retry.
+                    </p>
+                    <div class="d-flex flex-column-reverse flex-sm-row justify-content-center gap-2 px-3">
+                        <button type="button" id="btn-error-back" class="btn ws-ai-btn-outline w-100 w-sm-auto">Edit Parameters</button>
+                        <button type="button" id="btn-error-retry" class="btn ws-ai-btn-coral w-100 w-sm-auto">Retry Now</button>
                     </div>
                 </div>
 
@@ -176,60 +178,140 @@
 </div>
 
 <style>
+    .ws-ai-input {
+        min-height: 44px;
+        border-radius: 12px !important;
+        border: 1px solid #ebebeb !important;
+        background-color: #faf9f6 !important;
+        font-size: 0.875rem !important;
+        color: #222222 !important;
+        box-shadow: none !important;
+    }
+
+    .ws-ai-input:focus {
+        border-color: #222222 !important;
+    }
+
+    .ws-ai-btn-coral {
+        min-height: 44px;
+        padding: 0.55rem 1.25rem;
+        border-radius: 12px;
+        background-color: #d9353f;
+        border: none;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.875rem;
+        transition: background-color 150ms ease-out;
+    }
+
+    .ws-ai-btn-coral:hover {
+        background-color: #fe424d;
+        color: #ffffff;
+    }
+
+    .ws-ai-btn-outline {
+        min-height: 44px;
+        padding: 0.55rem 1.15rem;
+        border-radius: 12px;
+        background-color: #ffffff;
+        border: 1px solid #ebebeb;
+        color: #222222;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .ws-ai-btn-outline:hover {
+        border-color: #222222;
+        color: #222222;
+    }
+
+    .ws-ai-btn-ghost {
+        min-height: 44px;
+        padding: 0.55rem 1rem;
+        border-radius: 12px;
+        background-color: transparent;
+        border: none;
+        color: #717171;
+        font-weight: 600;
+        font-size: 0.875rem;
+    }
+
+    .ws-ai-btn-ghost:hover {
+        color: #222222;
+    }
+
     .animate-pulse {
         animation: pulse-animation 2s infinite;
     }
+
     @keyframes pulse-animation {
         0% { transform: scale(1); }
         50% { transform: scale(1.1); }
         100% { transform: scale(1); }
     }
+
+    @media (max-width: 767px) {
+        .ws-ai-dialog {
+            margin: 0.75rem auto;
+            max-width: calc(100vw - 1.5rem);
+        }
+
+        .ws-ai-modal-content {
+            border-radius: 20px !important;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .ws-ai-modal-header {
+            padding: 0.875rem 1rem !important;
+            flex-shrink: 0;
+        }
+
+        .ws-ai-modal-body {
+            padding: 1rem !important;
+            overflow-y: auto;
+            flex: 1 1 auto;
+        }
+    }
 </style>
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        // Modal references
         const modalElement = document.getElementById("aiPriceModal");
         let aiPriceModalInstance = null;
-        if (typeof bootstrap !== 'undefined') {
+        if (typeof bootstrap !== "undefined") {
             aiPriceModalInstance = new bootstrap.Modal(modalElement);
         }
 
-        // Trigger button references
         const btnTrigger = document.getElementById("btn-ai-suggest");
-        
-        // Modal navigation sections
+
         const stepInput = document.getElementById("ai-step-input");
         const stepLoading = document.getElementById("ai-step-loading");
         const stepResults = document.getElementById("ai-step-results");
         const stepError = document.getElementById("ai-step-error");
-        
-        // Elements to update
+
         const loadingMessage = document.getElementById("loading-message");
         const loadingProgressBar = document.getElementById("loading-progress-bar");
-        
+
         const resSuggestedPrice = document.getElementById("res-suggested-price");
         const resMinPrice = document.getElementById("res-min-price");
         const resMaxPrice = document.getElementById("res-max-price");
         const resConfidenceBadge = document.getElementById("res-confidence-badge");
         const resAnalysisList = document.getElementById("res-analysis-list");
         const rangeIndicator = document.getElementById("range-indicator");
-        
+
         const errorMessage = document.getElementById("error-message");
-        
-        // Form field context elements
+
         const ctxTitle = document.getElementById("ctx-title");
         const ctxCategory = document.getElementById("ctx-category");
         const ctxLocation = document.getElementById("ctx-location");
 
-        // Stored suggestion results
         let currentSuggestedPriceVal = null;
         let progressInterval = null;
 
-        // Open modal button click handler
         if (btnTrigger) {
             btnTrigger.addEventListener("click", function () {
-                // Fetch current values from listing page input fields
                 const titleInput = document.getElementById("title");
                 const locationInput = document.getElementById("location");
                 const countryInput = document.getElementById("country");
@@ -239,8 +321,7 @@
                 const locationVal = locationInput ? locationInput.value.trim() : "";
                 const countryVal = countryInput ? countryInput.value.trim() : "";
                 const categoryVal = document.getElementById("category") ? document.getElementById("category").value.trim() : "";
-                
-                // Validate required fields for context
+
                 if (!titleVal || !locationVal || !countryVal) {
                     if (form) {
                         form.classList.add("was-validated");
@@ -255,22 +336,18 @@
                     return;
                 }
 
-                // Pre-fill read-only context in modal
                 ctxTitle.textContent = titleVal;
                 ctxCategory.textContent = categoryVal || "None Selected";
                 ctxLocation.textContent = `${locationVal}, ${countryVal}`;
 
-                // Show step input screen
                 showStep(stepInput);
 
-                // Show modal
                 if (aiPriceModalInstance) {
                     aiPriceModalInstance.show();
                 }
             });
         }
 
-        // Generate suggestion button inside modal click handler
         const btnGenerate = document.getElementById("btn-generate-ai");
         if (btnGenerate) {
             btnGenerate.addEventListener("click", function () {
@@ -284,11 +361,9 @@
                 const seasonVal = document.getElementById("ai-season").value;
                 const amenitiesVal = document.getElementById("ai-amenities").value.trim();
 
-                // Move to loading step
                 showStep(stepLoading);
                 startLoadingAnimation(locationVal);
 
-                // Make API request to backend
                 fetch("/listings/ai-price-suggestion", {
                     method: "POST",
                     headers: {
@@ -305,52 +380,49 @@
                         amenities: amenitiesVal
                     })
                 })
-                .then(response => {
-                    clearInterval(progressInterval);
-                    if (!response.ok) {
-                        return response.json().then(errData => {
-                            throw new Error(errData.message || `HTTP error! Status: ${response.status}`);
-                        });
-                    }
-                    return response.json();
-                })
-                .then(resData => {
-                    if (resData.status === "success" && resData.data) {
-                        renderResults(resData.data);
-                        showStep(stepResults);
-                    } else {
-                        throw new Error(resData.message || "Failed to generate optimal price details.");
-                    }
-                })
-                .catch(err => {
-                    clearInterval(progressInterval);
-                    console.error("AI Price Suggestion Fetch Error:", err);
-                    errorMessage.textContent = err.message || "There was a server issue processing your suggestion. Please check your internet connection or verify your API configuration.";
-                    showStep(stepError);
-                });
+                    .then(response => {
+                        clearInterval(progressInterval);
+                        if (!response.ok) {
+                            return response.json().then(errData => {
+                                throw new Error(errData.message || `HTTP error! Status: ${response.status}`);
+                            });
+                        }
+                        return response.json();
+                    })
+                    .then(resData => {
+                        if (resData.status === "success" && resData.data) {
+                            renderResults(resData.data);
+                            showStep(stepResults);
+                        } else {
+                            throw new Error(resData.message || "Failed to generate optimal price details.");
+                        }
+                    })
+                    .catch(err => {
+                        clearInterval(progressInterval);
+                        console.error("AI Price Suggestion Fetch Error:", err);
+                        errorMessage.textContent = err.message || "There was a server issue processing your suggestion. Please check your internet connection or verify your API configuration.";
+                        showStep(stepError);
+                    });
             });
         }
 
-        // Apply Price button handler
         const btnApply = document.getElementById("btn-apply-price");
         if (btnApply) {
             btnApply.addEventListener("click", function () {
                 const priceInput = document.getElementById("price");
                 if (priceInput && currentSuggestedPriceVal !== null) {
                     priceInput.value = currentSuggestedPriceVal;
-                    
-                    // Flash feedback on listing price input
+
                     priceInput.focus();
                     priceInput.style.transition = "all 0.3s ease";
                     priceInput.style.borderColor = "#2563eb";
                     priceInput.style.boxShadow = "0 0 0 0.25rem rgba(37, 99, 235, 0.25)";
-                    
+
                     setTimeout(() => {
-                        priceInput.style.borderColor = "#222";
+                        priceInput.style.borderColor = "#222222";
                         priceInput.style.boxShadow = "none";
                     }, 1500);
 
-                    // Close modal
                     if (aiPriceModalInstance) {
                         aiPriceModalInstance.hide();
                     }
@@ -358,7 +430,6 @@
             });
         }
 
-        // Back button handlers
         const btnReEstimate = document.getElementById("btn-re-estimate");
         if (btnReEstimate) {
             btnReEstimate.addEventListener("click", () => showStep(stepInput));
@@ -378,21 +449,19 @@
             });
         }
 
-        // Helper function to show specific screen inside modal
         function showStep(stepElement) {
             stepInput.classList.add("d-none");
             stepLoading.classList.add("d-none");
             stepResults.classList.add("d-none");
             stepError.classList.add("d-none");
-            
+
             stepElement.classList.remove("d-none");
         }
 
-        // Simulated progress bar & loading messages
         function startLoadingAnimation(locationName) {
             loadingProgressBar.style.width = "10%";
             loadingMessage.textContent = `Consulting real estate listings in ${locationName}...`;
-            
+
             const messages = [
                 `Searching similar Airbnb properties in ${locationName}...`,
                 "Analyzing category and description matches...",
@@ -400,16 +469,16 @@
                 "Weighing room type and amenities impact...",
                 "Generating optimal pricing intelligence model..."
             ];
-            
+
             let progress = 10;
             let msgIdx = 0;
-            
+
             progressInterval = setInterval(() => {
                 progress += Math.floor(Math.random() * 12) + 5;
-                if (progress > 95) progress = 95; // Wait at 95% until complete
-                
+                if (progress > 95) progress = 95;
+
                 loadingProgressBar.style.width = `${progress}%`;
-                
+
                 if (progress % 20 === 0 || Math.random() > 0.7) {
                     loadingMessage.textContent = messages[msgIdx];
                     msgIdx = (msgIdx + 1) % messages.length;
@@ -417,10 +486,8 @@
             }, 600);
         }
 
-        // Format and render results in step 3
         function runCountUp(element, finalValue) {
-            let start = 0;
-            let duration = 1200; // ms
+            let duration = 1200;
             let startTime = null;
 
             function animate(timestamp) {
@@ -437,7 +504,6 @@
             window.requestAnimationFrame(animate);
         }
 
-        // Format and render results in step 3
         function renderResults(data) {
             const suggested = Number(data.suggestedPrice) || 0;
             const min = Number(data.minPrice) || 0;
@@ -447,30 +513,36 @@
 
             currentSuggestedPriceVal = suggested;
 
-            // Run a clean count-up visual effect for the suggested price
             runCountUp(resSuggestedPrice, suggested);
-            
+
             resMinPrice.textContent = min.toLocaleString("en-IN");
             resMaxPrice.textContent = max.toLocaleString("en-IN");
 
-            // Confidence level styling
             resConfidenceBadge.textContent = `${confidence} Confidence`;
-            resConfidenceBadge.className = "badge px-3 py-2 fs-7"; // Reset classes
-            
+            resConfidenceBadge.className = "badge px-3 py-2";
+            resConfidenceBadge.style.borderRadius = "9999px";
+            resConfidenceBadge.style.fontWeight = "600";
+            resConfidenceBadge.style.fontSize = "0.75rem";
+            resConfidenceBadge.style.backgroundColor = "";
+            resConfidenceBadge.style.color = "";
+
             if (data.isFallback || confidence.toLowerCase() === "estimated") {
                 resConfidenceBadge.textContent = "Market Benchmark";
-                resConfidenceBadge.classList.add("bg-info", "text-dark");
+                resConfidenceBadge.style.backgroundColor = "#ecf1ff";
+                resConfidenceBadge.style.color = "#263143";
             } else if (confidence.toLowerCase() === "high") {
-                resConfidenceBadge.classList.add("bg-success");
+                resConfidenceBadge.style.backgroundColor = "#dcfce7";
+                resConfidenceBadge.style.color = "#11803a";
             } else if (confidence.toLowerCase() === "low") {
-                resConfidenceBadge.classList.add("bg-danger");
+                resConfidenceBadge.style.backgroundColor = "#fee2e2";
+                resConfidenceBadge.style.color = "#b91c1c";
             } else {
-                resConfidenceBadge.classList.add("bg-warning", "text-dark");
+                resConfidenceBadge.style.backgroundColor = "#fef3c7";
+                resConfidenceBadge.style.color = "#92400e";
             }
 
-            // Move the marker in the slider bar
             const rangeSpan = max - min;
-            let percentPosition = 50; // default middle
+            let percentPosition = 50;
             if (rangeSpan > 0) {
                 percentPosition = ((suggested - min) / rangeSpan) * 100;
                 if (percentPosition < 0) percentPosition = 0;
@@ -478,15 +550,14 @@
             }
             rangeIndicator.style.left = `calc(${percentPosition}% - 9px)`;
 
-            // Render analysis items
             resAnalysisList.innerHTML = "";
             if (analysis.length === 0) {
-                resAnalysisList.innerHTML = `<li><i class="fa-solid fa-circle-check text-success me-2"></i>Pricing generated based on category and region standard rates.</li>`;
+                resAnalysisList.innerHTML = `<li class="d-flex align-items-start gap-2"><span class="material-symbols-outlined mt-0.5" style="font-size: 16px; color: #11803a;">check_circle</span><span>Pricing generated based on category and region standard rates.</span></li>`;
             } else {
                 analysis.forEach(item => {
                     const li = document.createElement("li");
                     li.className = "d-flex align-items-start gap-2 mb-1";
-                    li.innerHTML = `<i class="fa-solid fa-circle-check text-success mt-1" style="font-size: 0.85rem;"></i><span>${item}</span>`;
+                    li.innerHTML = `<span class="material-symbols-outlined" style="font-size: 16px; color: #11803a; margin-top: 2px; flex-shrink: 0;">check_circle</span><span>${item}</span>`;
                     resAnalysisList.appendChild(li);
                 });
             }

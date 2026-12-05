@@ -1,56 +1,101 @@
 <% layout("/layouts/boilerplate") %>
 
 <style>
-    body {
-        background-color: #FAF9F6 !important;
-        font-family: "Plus Jakarta Sans", sans-serif;
-    }
-
     .booking-page-container {
         max-width: 1100px;
-        margin: 3rem auto 5rem auto;
-        padding: 0 1.5rem;
+        margin: 0 auto;
+        padding: 2rem 0 4rem;
+    }
+
+    .ws-bookings-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding-bottom: 1.5rem;
+        margin-bottom: 2rem;
+        border-bottom: 1px solid var(--ws-border);
     }
 
     .page-title {
-        font-size: 2.2rem;
+        font-size: 1.75rem;
         font-weight: 700;
-        color: #222;
-        margin-bottom: 0.5rem;
-        letter-spacing: -0.5px;
+        color: var(--ws-primary);
+        letter-spacing: -0.02em;
+        margin-bottom: 0.25rem;
     }
 
     .page-subtitle {
-        color: #717171;
-        font-size: 0.95rem;
-        margin-bottom: 2rem;
+        color: var(--ws-muted);
+        font-size: 0.875rem;
+        margin: 0;
     }
 
+    .tax-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        border: 1px solid var(--ws-border);
+        border-radius: var(--ws-radius-full);
+        padding: 0.5rem 1rem;
+        min-height: 44px;
+        background-color: var(--ws-surface);
+        cursor: pointer;
+        transition: border-color var(--ws-transition-fast);
+    }
+
+    .tax-toggle:hover {
+        border-color: var(--ws-primary);
+    }
+
+    .tax-toggle label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin: 0;
+        color: var(--ws-primary);
+    }
+
+    .tax-toggle .form-switch .form-check-input {
+        width: 2.75rem;
+        height: 1.5rem;
+        cursor: pointer;
+        margin: 0;
+        border-color: var(--ws-border);
+        background-color: var(--ws-border);
+    }
+
+    .tax-toggle .form-switch .form-check-input:checked {
+        background-color: var(--ws-primary);
+        border-color: var(--ws-primary);
+    }
+
+    /* --- Horizontal Trip Cards (Stitch Design) --- */
     .booking-col {
         transition: opacity 0.4s ease, transform 0.4s ease;
     }
 
     .booking-card {
-        background: #ffffff;
-        border: 1px solid #ebebeb;
-        border-radius: 1.2rem;
+        background: var(--ws-surface);
+        border: 1px solid var(--ws-border);
+        border-radius: var(--ws-radius-xl);
         overflow: hidden;
-        box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+        box-shadow: var(--ws-shadow-md);
         display: flex;
         flex-direction: row;
-        height: 100%;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        transition: transform var(--ws-transition-fast), box-shadow var(--ws-transition-fast);
     }
 
     .booking-card:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+        box-shadow: var(--ws-shadow-lg);
     }
 
     .booking-img-wrapper {
         width: 240px;
-        position: relative;
         flex-shrink: 0;
+        background-color: var(--ws-surface-muted);
     }
 
     .booking-img-wrapper img {
@@ -60,209 +105,277 @@
     }
 
     .booking-details {
-        padding: 1.5rem;
+        padding: 1.35rem 1.5rem;
         flex-grow: 1;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+        gap: 1rem;
     }
 
     .booking-title {
-        font-size: 1.25rem;
+        font-size: 1.125rem;
         font-weight: 700;
-        color: #222;
+        letter-spacing: -0.015em;
+        color: var(--ws-primary);
         text-decoration: none;
-        transition: color 0.2s ease;
+        transition: color var(--ws-transition-fast);
     }
 
     .booking-title:hover {
-        color: #fe424d;
+        color: var(--ws-coral-hover);
+    }
+
+    .ws-status-pill {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.3rem 0.75rem;
+        border-radius: var(--ws-radius-full);
+        white-space: nowrap;
+    }
+
+    .ws-status-confirmed {
+        background-color: var(--ws-confirmed-bg);
+        color: var(--ws-confirmed-text);
+    }
+
+    .ws-status-cancelled {
+        background-color: var(--ws-surface-muted);
+        color: var(--ws-primary);
     }
 
     .booking-info-item {
-        font-size: 0.9rem;
-        color: #555;
-        margin-bottom: 0.35rem;
+        font-size: 0.8125rem;
+        color: var(--ws-primary);
         display: flex;
         align-items: center;
-        gap: 0.6rem;
+        gap: 0.5rem;
     }
 
-    .booking-price {
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: #222;
+    .ws-booking-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        padding-top: 0.85rem;
+        border-top: 1px solid var(--ws-border);
     }
 
     .btn-cancel-booking {
         background-color: transparent;
-        color: #fe424d;
-        border: 1px solid #fe424d;
+        color: var(--ws-coral-hover);
+        border: 1px solid var(--ws-coral);
         font-weight: 600;
-        font-size: 0.85rem;
-        padding: 0.5rem 1.2rem;
-        border-radius: 8px;
-        transition: all 0.2s ease;
+        font-size: 0.8125rem;
+        min-height: 44px;
+        padding: 0.5rem 1.25rem;
+        border-radius: var(--ws-radius-md);
+        transition: background-color var(--ws-transition-fast), color var(--ws-transition-fast);
         cursor: pointer;
     }
 
     .btn-cancel-booking:hover {
-        background-color: #fe424d;
-        color: #fff;
-        box-shadow: 0 4px 12px rgba(254,66,77,0.15);
+        background-color: var(--ws-coral-tint);
+        color: var(--ws-coral-hover);
     }
 
+    /* --- Empty State --- */
     .empty-state {
         text-align: center;
-        padding: 6rem 1rem;
-        background: #fff;
-        border: 1px dashed #ddd;
-        border-radius: 1.5rem;
-        margin-top: 2rem;
+        padding: 5rem 1rem;
+        max-width: 28rem;
+        margin: 0 auto;
     }
-    .empty-state i {
-        font-size: 4rem;
-        color: #fe424d;
-        margin-bottom: 1.5rem;
-        opacity: 0.8;
+
+    .ws-empty-luggage-badge {
+        width: 64px;
+        height: 64px;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-surface-muted);
+        color: var(--ws-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
     }
+
     .empty-state h3 {
         font-weight: 700;
-        color: #222;
-        margin-bottom: 0.5rem;
+        font-size: 1.375rem;
+        color: var(--ws-primary);
+        margin-bottom: 0.4rem;
     }
+
     .empty-state p {
-        color: #717171;
-        margin-bottom: 1.5rem;
+        color: var(--ws-muted);
+        font-size: 0.875rem;
+        margin-bottom: 1.25rem;
     }
+
     .btn-explore {
-        background-color: #fe424d;
-        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0.625rem 1.5rem;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-coral-hover);
+        color: var(--ws-on-primary);
         font-weight: 600;
-        padding: 0.8rem 2rem;
-        border-radius: 10px;
+        font-size: 0.875rem;
         text-decoration: none;
-        transition: all 0.2s ease;
+        transition: background-color var(--ws-transition-fast);
     }
+
     .btn-explore:hover {
-        background-color: #d9353f;
-        color: #fff;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(254, 66, 77, 0.2);
+        background-color: var(--ws-coral);
+        color: var(--ws-on-primary);
     }
 
-    .tax-toggle-wrapper {
-        display: flex;
-        justify-content: flex-end;
+    @media (max-width: 991px) {
+        .booking-img-wrapper {
+            width: 192px;
+        }
+        .booking-details {
+            padding: 1.15rem 1.25rem;
+        }
     }
 
-    .tax-toggle {
-        display: flex; align-items: center; justify-content: space-between; gap: 0.8rem;
-        border: 1px solid rgba(0,0,0,0.1); border-radius: 12px;
-        padding: 0.6rem 1rem; background-color: #fff;
-        cursor: pointer; transition: all 0.2s ease;
-    }
-    .tax-toggle:hover { border-color: #222; background-color: #f8f9fa; }
-    .tax-toggle label { font-size: 0.9rem; font-weight: 600; cursor: pointer; margin: 0; color: #222; }
-    .form-switch .form-check-input { width: 2.5em; height: 1.25em; cursor: pointer; margin: 0;}
-    .form-switch .form-check-input:checked { background-color: #222; border-color: #222; }
-
-    @media (max-width: 768px) {
+    @media (max-width: 767px) {
+        .booking-page-container {
+            padding: 1.25rem 0 3rem;
+        }
+        .ws-bookings-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.875rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.25rem;
+        }
         .booking-card {
             flex-direction: column;
         }
         .booking-img-wrapper {
             width: 100%;
-            height: 200px;
+            height: 192px;
         }
-        .tax-toggle-wrapper {
-            justify-content: flex-start;
+        .booking-details {
+            padding: 1rem;
+            gap: 0.75rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .ws-booking-footer {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0.75rem;
+        }
+        .btn-cancel-booking {
+            width: 100%;
+            text-align: center;
+        }
+        #cancelConfirmationModal .modal-dialog {
+            margin: 1rem auto;
+            max-width: calc(100vw - 2rem) !important;
         }
     }
 </style>
 
 <div class="booking-page-container">
-    <div class="d-flex justify-content-between align-items-end flex-wrap mb-4 border-bottom pb-3">
+    <div class="ws-bookings-header">
         <div>
             <h1 class="page-title">My Bookings</h1>
-            <p class="page-subtitle mb-0">Manage your stay reservations and trips</p>
+            <p class="page-subtitle">Manage your stay reservations and trips</p>
         </div>
-        
+
         <% if (bookings && bookings.length > 0) { %>
-        <div class="tax-toggle-wrapper mt-3 mt-md-0">
             <div class="tax-toggle" onclick="document.getElementById('taxSwitch').click()">
                 <label for="taxSwitch" id="taxLabel">Total before taxes</label>
                 <div class="form-check form-switch m-0">
                     <input class="form-check-input m-0" type="checkbox" role="switch" id="taxSwitch" onclick="event.stopPropagation()" checked>
                 </div>
             </div>
-        </div>
         <% } %>
     </div>
 
     <% if (!bookings || bookings.length === 0) { %>
         <div class="empty-state">
-            <i class="fa-regular fa-calendar-xmark"></i>
+            <div class="ws-empty-luggage-badge">
+                <span class="material-symbols-outlined" style="font-size: 30px;" aria-hidden="true">luggage</span>
+            </div>
             <h3>No trips booked yet</h3>
-            <p>Ready to travel? Browse our listings and book your next stay now!</p>
+            <p>Time to dust off your bags and start planning your next unique stay.</p>
             <a href="/listings" class="btn-explore">Start Exploring</a>
         </div>
     <% } else { %>
         <div class="row row-cols-1 g-4" id="bookingsContainer">
             <% for (let booking of bookings) { %>
                 <div class="col booking-col" data-booking-id="<%= booking._id %>">
-                    <div class="booking-card">
+                    <article class="booking-card">
                         <div class="booking-img-wrapper">
                             <img src="<%= booking.listing?.image?.url || '/assets/default.jpg' %>" alt="<%= booking.listing?.title %>">
                         </div>
                         <div class="booking-details">
                             <div>
-                                <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
-                                    <a href="/listings/<%= booking.listing?._id %>" class="booking-title"><%= booking.listing?.title %></a>
-                                    
+                                <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-1">
+                                    <div>
+                                        <a href="/listings/<%= booking.listing?._id %>" class="booking-title"><%= booking.listing?.title %></a>
+                                        <p class="text-muted m-0 mt-1" style="font-size: 0.8125rem;">
+                                            <%= booking.listing?.location %>, <%= booking.listing?.country %>
+                                        </p>
+                                    </div>
+
                                     <% if (booking.status === 'confirmed') { %>
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2" style="border-radius: 20px; font-size: 0.8rem;" id="badge-<%= booking._id %>">Confirmed</span>
+                                        <span class="ws-status-pill ws-status-confirmed" id="badge-<%= booking._id %>">Confirmed</span>
                                     <% } else { %>
-                                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3 py-2" style="border-radius: 20px; font-size: 0.8rem;" id="badge-<%= booking._id %>">Cancelled</span>
+                                        <span class="ws-status-pill ws-status-cancelled" id="badge-<%= booking._id %>">Cancelled</span>
                                     <% } %>
                                 </div>
-                                
-                                <p class="text-muted mb-3" style="font-size: 0.85rem;"><%= booking.listing?.location %>, <%= booking.listing?.country %></p>
-                                
-                                <div class="booking-info-item">
-                                    <i class="fa-regular fa-calendar-check text-muted" style="width: 18px;"></i>
-                                    <span>Check-In: <strong><%= new Date(booking.checkIn).toLocaleDateString(undefined, {weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'}) %></strong></span>
-                                </div>
-                                <div class="booking-info-item">
-                                    <i class="fa-regular fa-calendar-minus text-muted" style="width: 18px;"></i>
-                                    <span>Check-Out: <strong><%= new Date(booking.checkOut).toLocaleDateString(undefined, {weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'}) %></strong></span>
+
+                                <div class="row g-2 mt-3">
+                                    <div class="col-12 col-sm-6">
+                                        <div class="booking-info-item">
+                                            <span class="material-symbols-outlined text-muted" style="font-size: 18px;" aria-hidden="true">calendar_today</span>
+                                            <span>Check-In: <strong class="tabular-nums"><%= new Date(booking.checkIn).toLocaleDateString('en-IN', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) %></strong></span>
+                                        </div>
+                                    </div>
+                                    <div class="col-12 col-sm-6">
+                                        <div class="booking-info-item">
+                                            <span class="material-symbols-outlined text-muted" style="font-size: 18px;" aria-hidden="true">event_available</span>
+                                            <span>Check-Out: <strong class="tabular-nums"><%= new Date(booking.checkOut).toLocaleDateString('en-IN', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' }) %></strong></span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                            
-                            <div class="d-flex justify-content-between align-items-end mt-4 flex-wrap gap-3">
-                                <div class="booking-price">
-                                    <span class="text-muted d-block mb-1" style="font-size: 0.8rem; font-weight: 400;">Total Paid:</span>
-                                    <span class="fs-5 fw-bold text-dark">
-                                        ₹<span class="price-val" 
-                                              data-original="<%= booking.totalPrice.toLocaleString() %>" 
-                                              data-tax="<%= Math.round(booking.totalPrice * 1.17).toLocaleString() %>">
-                                            <%= Math.round(booking.totalPrice * 1.17).toLocaleString() %>
-                                        </span>
+
+                            <div class="ws-booking-footer">
+                                <div>
+                                    <span class="text-muted d-block ws-paid-sublabel" style="font-size: 0.78rem;">Total Paid (incl. 17% taxes)</span>
+                                    <span class="fw-bold tabular-nums" style="font-size: 1.15rem; color: var(--ws-primary);">
+                                        &#8377;<span
+                                            class="price-val"
+                                            data-original="<%= booking.totalPrice.toLocaleString('en-IN') %>"
+                                            data-tax="<%= Math.round(booking.totalPrice * 1.17).toLocaleString('en-IN') %>"
+                                        ><%= Math.round(booking.totalPrice * 1.17).toLocaleString('en-IN') %></span>
                                     </span>
                                 </div>
-                                
+
                                 <% if (booking.status === 'confirmed') { %>
-                                    <button class="btn-cancel-booking btn-cancel-action" data-booking-id="<%= booking._id %>">Cancel Stay</button>
+                                    <button type="button" class="btn-cancel-booking btn-cancel-action" data-booking-id="<%= booking._id %>">Cancel Stay</button>
                                 <% } %>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 </div>
             <% } %>
         </div>
 
         <div class="empty-state" id="dynamicEmptyState" style="display: none;">
-            <i class="fa-regular fa-calendar-xmark" style="color: #b0b0b0;"></i>
+            <div class="ws-empty-luggage-badge">
+                <span class="material-symbols-outlined" style="font-size: 30px;" aria-hidden="true">luggage</span>
+            </div>
             <h3>No remaining trips</h3>
             <p>You have cancelled all stays. Find your next adventure!</p>
             <a href="/listings" class="btn-explore">Explore stays</a>
@@ -271,17 +384,25 @@
 </div>
 
 <!-- Custom Cancellation Confirmation Modal -->
-<div class="modal fade" id="cancelConfirmationModal" tabindex="-1" aria-labelledby="cancelConfirmationModalLabel" aria-hidden="true" style="font-family: 'Plus Jakarta Sans', sans-serif;">
+<div class="modal fade" id="cancelConfirmationModal" tabindex="-1" aria-labelledby="cancelConfirmationModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" style="max-width: 400px;">
-        <div class="modal-content border-0 shadow-lg" style="border-radius: 20px;">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 24px; border: 1px solid var(--ws-border) !important; font-family: 'Plus Jakarta Sans', sans-serif;">
             <div class="modal-body p-4 text-center">
-                <i class="fa-regular fa-circle-question text-danger mb-3" style="font-size: 3.5rem;"></i>
-                <h5 class="fw-bold text-dark mb-2" id="cancelConfirmationModalLabel">Cancel Booking Stay?</h5>
-                <p class="text-muted mb-4" style="font-size: 0.9rem; line-height: 1.5;">Are you sure you want to cancel this reservation? This action cannot be undone and these dates will be opened up for other guests.</p>
-                
+                <div class="d-inline-flex align-items-center justify-content-center mb-3" style="width: 48px; height: 48px; border-radius: 50%; background-color: var(--ws-coral-tint); color: var(--ws-coral-hover);">
+                    <span class="material-symbols-outlined" style="font-size: 24px;" aria-hidden="true">help_outline</span>
+                </div>
+                <h5 class="fw-bold mb-2" id="cancelConfirmationModalLabel" style="font-size: 1.125rem; color: var(--ws-primary);">Cancel Booking Stay?</h5>
+                <p class="text-muted mb-4" style="font-size: 0.875rem; line-height: 1.5;">
+                    Are you sure you want to cancel this reservation? Your dates will be released immediately.
+                </p>
+
                 <div class="d-flex gap-2 justify-content-center">
-                    <button type="button" class="btn btn-light px-4 py-2 fw-semibold border" data-bs-dismiss="modal" style="border-radius: 10px; font-size: 0.9rem;">Keep Stay</button>
-                    <button type="button" id="confirmCancelBtn" class="btn btn-danger px-4 py-2 fw-semibold text-white" style="background-color: #fe424d; border: none; border-radius: 10px; font-size: 0.9rem;">Yes, Cancel</button>
+                    <button type="button" class="btn flex-fill fw-semibold" data-bs-dismiss="modal" style="min-height: 44px; border-radius: 12px; border: 1px solid var(--ws-border); background-color: var(--ws-surface); color: var(--ws-primary); font-size: 0.875rem;">
+                        Keep Stay
+                    </button>
+                    <button type="button" id="confirmCancelBtn" class="btn flex-fill fw-semibold text-white" style="min-height: 44px; background-color: var(--ws-coral-hover); border: none; border-radius: 12px; font-size: 0.875rem;">
+                        Yes, Cancel
+                    </button>
                 </div>
             </div>
         </div>
@@ -289,32 +410,39 @@
 </div>
 
 <script>
-    document.addEventListener("DOMContentLoaded", function() {
+    document.addEventListener("DOMContentLoaded", function () {
         const taxSwitch = document.getElementById("taxSwitch");
         const taxLabel = document.getElementById("taxLabel");
         const priceElements = document.querySelectorAll(".price-val");
+        const paidSublabels = document.querySelectorAll(".ws-paid-sublabel");
 
-        // Tax display switch logic
-        if(taxSwitch) {
-            taxSwitch.addEventListener("change", function() {
+        if (taxSwitch) {
+            taxSwitch.addEventListener("change", function () {
                 if (this.checked) {
-                    taxLabel.textContent = "Total before taxes"; 
+                    taxLabel.textContent = "Total before taxes";
                     priceElements.forEach(el => {
                         el.style.opacity = 0;
-                        setTimeout(() => { el.textContent = el.getAttribute("data-tax"); el.style.opacity = 1; }, 150);
+                        setTimeout(() => {
+                            el.textContent = el.getAttribute("data-tax");
+                            el.style.opacity = 1;
+                        }, 150);
                     });
+                    paidSublabels.forEach(lbl => lbl.textContent = "Total Paid (incl. 17% taxes)");
                 } else {
                     taxLabel.textContent = "Total after taxes";
                     priceElements.forEach(el => {
                         el.style.opacity = 0;
-                        setTimeout(() => { el.textContent = el.getAttribute("data-original"); el.style.opacity = 1; }, 150);
+                        setTimeout(() => {
+                            el.textContent = el.getAttribute("data-original");
+                            el.style.opacity = 1;
+                        }, 150);
                     });
+                    paidSublabels.forEach(lbl => lbl.textContent = "Total Paid (before taxes)");
                 }
             });
             priceElements.forEach(el => el.style.transition = "opacity 0.15s ease");
         }
 
-        // Cancel bookings custom modal validation trigger
         const cancelButtons = document.querySelectorAll(".btn-cancel-action");
         const bookingsContainer = document.getElementById("bookingsContainer");
         const dynamicEmptyState = document.getElementById("dynamicEmptyState");
@@ -322,14 +450,14 @@
 
         let activeBookingId = null;
         let activeCancelBtn = null;
-        
+
         let cancelModal = null;
-        if (typeof bootstrap !== 'undefined') {
-            cancelModal = new bootstrap.Modal(document.getElementById('cancelConfirmationModal'));
+        if (typeof bootstrap !== "undefined") {
+            cancelModal = new bootstrap.Modal(document.getElementById("cancelConfirmationModal"));
         }
 
         cancelButtons.forEach(btn => {
-            btn.addEventListener("click", function() {
+            btn.addEventListener("click", function () {
                 activeBookingId = this.dataset.bookingId;
                 activeCancelBtn = this;
                 if (cancelModal) {
@@ -340,9 +468,9 @@
 
         const confirmCancelBtn = document.getElementById("confirmCancelBtn");
         if (confirmCancelBtn) {
-            confirmCancelBtn.addEventListener("click", async function() {
+            confirmCancelBtn.addEventListener("click", async function () {
                 if (!activeBookingId || !activeCancelBtn) return;
-                
+
                 if (cancelModal) {
                     cancelModal.hide();
                 }
@@ -355,34 +483,33 @@
 
                 try {
                     const response = await fetch(`/bookings/${bookingId}`, {
-                        method: 'DELETE',
+                        method: "DELETE",
                         headers: {
-                            'Content-Type': 'application/json'
+                            "Content-Type": "application/json"
                         }
                     });
 
                     if (response.status === 401) {
-                        window.location.href = '/login';
+                        window.location.href = "/login";
                         return;
                     }
 
                     if (!response.ok) {
                         const err = await response.json();
-                        alert(err.message || 'Could not cancel booking stay.');
+                        alert(err.message || "Could not cancel booking stay.");
                         btn.disabled = false;
-                        btn.innerHTML = 'Cancel Stay';
+                        btn.innerHTML = "Cancel Stay";
                         return;
                     }
 
                     const data = await response.json();
-                    
-                    if (data.status === 'success') {
-                        // Success - animate fade-out of row card
+
+                    if (data.status === "success") {
                         const bookingCol = btn.closest(".booking-col");
-                        
+
                         bookingCol.style.transform = "scale(0.9)";
                         bookingCol.style.opacity = "0";
-                        
+
                         setTimeout(() => {
                             bookingCol.remove();
                             remainingBookings--;
@@ -390,8 +517,9 @@
                             if (remainingBookings === 0 && bookingsContainer) {
                                 bookingsContainer.style.display = "none";
                                 dynamicEmptyState.style.display = "block";
-                                if (document.querySelector(".tax-toggle")) {
-                                    document.querySelector(".tax-toggle").style.display = "none";
+                                const toggleEl = document.querySelector(".tax-toggle");
+                                if (toggleEl) {
+                                    toggleEl.style.display = "none";
                                 }
                             }
                         }, 400);
@@ -400,7 +528,7 @@
                     console.error(err);
                     alert("An error occurred during cancellation. Please try again.");
                     btn.disabled = false;
-                    btn.innerHTML = 'Cancel Stay';
+                    btn.innerHTML = "Cancel Stay";
                 }
             });
         }

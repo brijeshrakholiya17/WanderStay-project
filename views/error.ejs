@@ -1,7 +1,133 @@
 <% layout("/layouts/boilerplate") %>
 
-<div class="row mt-3">
-    <div class="alert alert-danger col-6 offset-3" role="alert">
-        <p class="alert-heading"><%= message %></p>
+<style>
+    .ws-error-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: calc(100vh - 190px);
+        padding: 2rem 0.5rem;
+    }
+
+    .ws-error-card {
+        width: 100%;
+        max-width: 28rem;
+        background-color: var(--ws-surface);
+        border: 1px solid var(--ws-border);
+        border-radius: var(--ws-radius-xl);
+        padding: 2.25rem 2rem;
+        box-shadow: var(--ws-shadow-md);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1.15rem;
+    }
+
+    .ws-error-icon-badge {
+        width: 64px;
+        height: 64px;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-coral-tint);
+        color: var(--ws-coral);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .ws-error-pill {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.3rem 0.85rem;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-error-bg);
+        color: var(--ws-error-text);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .ws-error-title {
+        font-size: 1.6rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--ws-primary);
+        margin: 0;
+    }
+
+    .ws-error-desc {
+        font-size: 0.9rem;
+        color: var(--ws-muted);
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    .ws-error-cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 48px;
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-coral-hover);
+        color: var(--ws-on-primary);
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-decoration: none;
+        transition: background-color var(--ws-transition-fast);
+    }
+
+    .ws-error-cta:hover {
+        background-color: var(--ws-coral);
+        color: var(--ws-on-primary);
+    }
+
+    @media (max-width: 576px) {
+        .ws-error-wrapper {
+            padding: 1rem;
+            min-height: calc(100vh - 160px);
+        }
+        .ws-error-card {
+            padding: 1.5rem;
+            border-radius: var(--ws-radius-lg);
+        }
+        .ws-error-title {
+            font-size: 1.375rem;
+        }
+        .ws-error-cta {
+            width: 100%;
+        }
+    }
+</style>
+
+<%
+    const msgStr = typeof message !== 'undefined' && message ? String(message) : 'Something went wrong';
+    const isNotFound = msgStr.toLowerCase().includes('not found');
+%>
+
+<div class="ws-error-wrapper">
+    <div class="ws-error-card">
+        <div class="ws-error-icon-badge">
+            <svg width="36" height="36" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.5"></circle>
+                <polygon points="16,7 19.5,14.5 27,16 19.5,17.5 16,25 12.5,17.5 5,16 12.5,14.5" fill="currentColor"></polygon>
+                <circle cx="16" cy="16" r="2.2" fill="#FAF9F6"></circle>
+            </svg>
+        </div>
+
+        <span class="ws-error-pill">
+            <%= isNotFound ? '404 · Page Not Found' : 'Error Notice' %>
+        </span>
+
+        <div class="d-flex flex-column gap-2">
+            <h1 class="ws-error-title">
+                <%= isNotFound ? "We couldn't find that stay" : 'Something went wrong' %>
+            </h1>
+            <p class="ws-error-desc"><%= msgStr %></p>
+        </div>
+
+        <a href="/listings" class="ws-error-cta">
+            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">explore</span>
+            <span>Back to Explore</span>
+        </a>
     </div>
 </div>

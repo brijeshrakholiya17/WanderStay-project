@@ -1,531 +1,848 @@
 <% layout("/layouts/boilerplate") %>
 
+<%
+    const validReviews = (listing.review || []).filter(r => r !== null);
+    const avgRating = validReviews.length > 0
+        ? (validReviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0) / validReviews.length).toFixed(2)
+        : null;
+    const ownerName = listing.owner?.username || "Unknown";
+    const ownerInitials = ownerName.slice(0, 2).toUpperCase();
+    const isOwner = Boolean(currUser && listing.owner && listing.owner._id.equals(currUser._id));
+%>
+
 <style>
-    body {
-        background-color: #FAF9F6 !important;
-        font-family: "Plus Jakarta Sans", sans-serif;
-    }
-
-    /* --- Container & Header --- */
-    .show-container {
-        max-width: 1120px;
+    .ws-show-container {
+        max-width: 1200px;
         margin: 0 auto;
-        padding: 2rem 1rem;
+        padding: 2rem 0.25rem 4rem;
     }
 
-    .show-title {
-        font-weight: 600;
-        font-size: 1.8rem;
-        color: #222;
-        margin-bottom: 0.4rem;
-    }
-
-    .show-subtitle {
-        font-size: 0.95rem;
-        color: #222;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-weight: 500;
-        margin-bottom: 1.5rem;
-    }
-
-    .show-subtitle u {
-        text-decoration-thickness: 1px;
-        text-underline-offset: 3px;
-    }
-
-    /* --- Hero Image --- */
-    .show-image-container {
-        width: 100%;
-        height: 55vh;
-        min-height: 350px;
-        border-radius: 1.5rem;
-        overflow: hidden;
-        margin-bottom: 2.5rem;
-        position: relative;
-    }
-
-    .show-image-container img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: transform 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-
-    .show-image-container:hover img {
-        transform: scale(1.02);
-    }
-
-    /* --- Left Content Column --- */
-    .host-section {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding-bottom: 1.5rem;
-        border-bottom: 1px solid #ebebeb;
-    }
-
-    .host-text h4 {
-        font-weight: 600;
-        font-size: 1.3rem;
-        margin: 0;
-        color: #222;
-    }
-
-    .host-text p {
-        margin: 0;
-        font-size: 0.95rem;
-        color: #717171;
-    }
-
-    .host-avatar {
-        width: 50px;
-        height: 50px;
-        border-radius: 50%;
-        background-color: #222;
-        color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.2rem;
-        font-weight: bold;
-    }
-
-    .description-section {
-        padding: 2rem 0;
-        border-bottom: 1px solid #ebebeb;
-        font-size: 1rem;
-        color: #222;
-        line-height: 1.6;
-    }
-
-    /* --- Owner Actions (Edit/Delete) --- */
-    .owner-actions {
-        padding: 2rem 0;
-        border-bottom: 1px solid #ebebeb;
-        display: flex;
-        gap: 1rem;
-    }
-
-    .btn-edit {
-        background-color: #222;
-        color: #fff;
-        font-weight: 600;
-        padding: 0.6rem 1.5rem;
-        border-radius: 8px;
-        text-decoration: none;
-        transition: all 0.2s ease;
-    }
-    .btn-edit:hover {
-        background-color: #000;
-        color: #fff;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    }
-
-    .btn-delete {
-        background-color: transparent;
-        color: #fe424d;
-        font-weight: 600;
-        padding: 0.6rem 1.5rem;
-        border-radius: 8px;
-        border: 1px solid #fe424d;
-        transition: all 0.2s ease;
-    }
-    .btn-delete:hover {
-        background-color: #fe424d;
-        color: #fff;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(254, 66, 77, 0.2);
-    }
-
-    /* --- Right Content Column (Sticky Card) --- */
-    .sticky-card-wrapper {
-        position: sticky;
-        top: 7rem; /* Adjusted for navbar */
-        z-index: 10;
-    }
-
-    .booking-card {
-        background: #fff;
-        border: 1px solid #ebebeb;
-        border-radius: 1.5rem;
-        padding: 1.5rem;
-        box-shadow: 0 6px 16px rgba(0,0,0,0.12);
-    }
-
-    .booking-price {
-        font-size: 1.4rem;
-        font-weight: 700;
-        color: #222;
-        margin-bottom: 1rem;
-    }
-
-    .booking-price span {
-        font-size: 1rem;
-        font-weight: 400;
-        color: #717171;
-    }
-
-    .btn-reserve {
-        width: 100%;
-        background-color: #fe424d;
-        color: white;
-        font-size: 1rem;
-        font-weight: 600;
-        padding: 0.8rem;
-        border: none;
-        border-radius: 8px;
-        transition: background 0.2s ease;
-    }
-
-    .btn-reserve:hover {
-        background-color: #d9353f;
-    }
-
-    /* --- Reviews Section --- */
-    .reviews-section {
-        padding: 2rem 0;
-    }
-    
-    .section-title {
-        font-weight: 600;
-        font-size: 1.4rem;
-        color: #222;
-        margin-bottom: 1.5rem;
-    }
-
-    .review-form-card {
-        background: #fff;
-        border: 1px solid #ebebeb;
-        border-radius: 1rem;
-        padding: 1.5rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-        margin-bottom: 2rem;
-    }
-
-    .review-card {
-        background: #fff;
-        border: 1px solid #ebebeb;
-        border-radius: 1rem;
-        padding: 1.2rem;
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .review-card:hover {
-        transform: translateY(-4px);
-        box-shadow: 0 6px 16px rgba(0,0,0,0.08);
-    }
-
-    .review-author {
-        display: flex;
-        align-items: center;
-        gap: 0.8rem;
+    /* --- Header Title & Subtitle --- */
+    .ws-show-title {
+        font-size: 2.15rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        color: var(--ws-primary);
         margin-bottom: 0.5rem;
     }
 
-    .review-author-avatar {
+    .ws-show-subtitle {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        font-size: 0.9rem;
+        color: var(--ws-primary);
+        margin-bottom: 1.5rem;
+    }
+
+    .ws-rating-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-weight: 600;
+    }
+
+    .ws-cat-badge {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.25rem 0.65rem;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-coral-tint);
+        color: var(--ws-coral-text);
+    }
+
+    /* --- Hero Image Showcase --- */
+    .ws-hero-frame {
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        max-height: 480px;
+        border-radius: var(--ws-radius-xl);
+        overflow: hidden;
+        border: 1px solid var(--ws-border);
+        background-color: var(--ws-surface-muted);
+        box-shadow: var(--ws-shadow-md);
+        margin-bottom: 2.25rem;
+    }
+
+    .ws-hero-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform var(--ws-transition-card);
+    }
+
+    .ws-hero-frame:hover img {
+        transform: scale(1.03);
+    }
+
+    /* --- Section Dividers --- */
+    .ws-detail-section {
+        padding-bottom: 1.75rem;
+        margin-bottom: 1.75rem;
+        border-bottom: 1px solid var(--ws-border);
+    }
+
+    .ws-section-heading {
+        font-size: 1.375rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--ws-primary);
+        margin-bottom: 1rem;
+    }
+
+    /* --- Host Row --- */
+    .ws-host-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    .ws-host-row h2 {
+        font-size: 1.375rem;
+        font-weight: 700;
+        color: var(--ws-primary);
+        margin-bottom: 0.25rem;
+    }
+
+    .ws-host-row p {
+        font-size: 0.9rem;
+        color: var(--ws-muted);
+        margin: 0;
+    }
+
+    .ws-host-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-primary);
+        color: var(--ws-on-primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+
+    /* --- Description --- */
+    .ws-description-copy {
+        font-size: 1rem;
+        line-height: 1.65;
+        color: var(--ws-primary);
+        max-width: 65ch;
+        margin: 0;
+    }
+
+    /* --- Owner Controls --- */
+    .ws-owner-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .ws-btn-dark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        padding: 0.625rem 1.25rem;
+        border-radius: var(--ws-radius-md);
+        background-color: var(--ws-primary);
+        color: var(--ws-on-primary);
+        font-weight: 600;
+        font-size: 0.875rem;
+        text-decoration: none;
+        border: none;
+        transition: opacity var(--ws-transition-fast), transform var(--ws-transition-fast);
+    }
+
+    .ws-btn-dark:hover {
+        opacity: 0.9;
+        color: var(--ws-on-primary);
+    }
+
+    .ws-btn-coral-outline {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        padding: 0.625rem 1.25rem;
+        border-radius: var(--ws-radius-md);
+        background-color: var(--ws-surface);
+        color: var(--ws-coral-hover);
+        border: 1px solid var(--ws-coral);
+        font-weight: 600;
+        font-size: 0.875rem;
+        transition: background-color var(--ws-transition-fast);
+    }
+
+    .ws-btn-coral-outline:hover {
+        background-color: var(--ws-coral-tint);
+        color: var(--ws-coral-hover);
+    }
+
+    /* --- Reviews --- */
+    .ws-review-form-card {
+        background-color: var(--ws-surface);
+        border: 1px solid var(--ws-border);
+        border-radius: var(--ws-radius-xl);
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .ws-review-textarea {
+        border-radius: var(--ws-radius-md) !important;
+        border: 1px solid var(--ws-border) !important;
+        background-color: var(--ws-canvas) !important;
+        padding: 0.75rem 0.9rem !important;
+        font-size: 0.9rem !important;
+        color: var(--ws-primary) !important;
+        resize: vertical;
+        box-shadow: none !important;
+    }
+
+    .ws-review-textarea:focus {
+        border-color: var(--ws-primary) !important;
+    }
+
+    .ws-review-card {
+        background-color: var(--ws-surface);
+        border: 1px solid var(--ws-border);
+        border-radius: var(--ws-radius-lg);
+        padding: 1.25rem;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        transition: box-shadow var(--ws-transition-fast), transform var(--ws-transition-fast);
+    }
+
+    .ws-review-card:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--ws-shadow-sm);
+    }
+
+    .ws-review-avatar {
         width: 40px;
         height: 40px;
-        border-radius: 50%;
-        background-color: #f1f1f1;
-        color: #222;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-surface-muted);
+        color: var(--ws-primary);
         display: flex;
         align-items: center;
         justify-content: center;
         font-weight: 600;
+        font-size: 0.85rem;
+        flex-shrink: 0;
     }
 
-    .review-author-info h6 {
-        margin: 0;
-        font-weight: 600;
-        color: #222;
-    }
-
-    .review-text {
-        font-size: 0.95rem;
-        color: #555;
-        margin-top: 0.5rem;
-        flex-grow: 1;
-    }
-
-    .btn-delete-sm {
-        background-color: transparent;
-        color: #fe424d;
+    .ws-review-delete-btn {
+        background: transparent;
         border: none;
+        padding: 0;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--ws-coral-hover);
+        cursor: pointer;
+    }
+
+    .ws-review-delete-btn:hover {
+        text-decoration: underline;
+    }
+
+    /* --- Map Section --- */
+    .ws-show-map-box {
+        width: 100%;
+        height: 340px;
+        border-radius: var(--ws-radius-lg);
+        border: 1px solid var(--ws-border);
+        overflow: hidden;
+        background-color: var(--ws-surface-muted);
+        box-shadow: var(--ws-shadow-sm);
+    }
+
+    /* --- Booking Card Section --- */
+    .ws-booking-box {
+        background-color: var(--ws-surface);
+        border: 1px solid var(--ws-border);
+        border-radius: var(--ws-radius-xl);
+        padding: 1.5rem;
+        box-shadow: var(--ws-shadow-md);
+    }
+
+    .ws-avail-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 44px;
+        padding: 0.5rem 1.1rem;
+        border-radius: var(--ws-radius-md);
+        border: 1px solid var(--ws-border);
+        background-color: var(--ws-canvas);
+        color: var(--ws-primary);
         font-size: 0.85rem;
         font-weight: 600;
-        padding: 0;
-        text-decoration: underline;
-        margin-top: 1rem;
+        transition: border-color var(--ws-transition-fast), background-color var(--ws-transition-fast);
     }
 
-    /* --- Mobile Overrides --- */
+    .ws-avail-btn:hover:not(:disabled) {
+        border-color: var(--ws-primary);
+        background-color: var(--ws-surface);
+    }
+
+    .ws-date-input-group .input-group-text {
+        background-color: var(--ws-canvas);
+        border: 1px solid var(--ws-border);
+        border-right: none;
+        border-radius: var(--ws-radius-md) 0 0 var(--ws-radius-md);
+        color: var(--ws-muted);
+    }
+
+    .ws-date-input-group .form-control {
+        background-color: var(--ws-canvas) !important;
+        border: 1px solid var(--ws-border) !important;
+        border-left: none !important;
+        border-radius: 0 var(--ws-radius-md) var(--ws-radius-md) 0 !important;
+        min-height: 48px;
+        font-size: 0.9rem;
+        color: var(--ws-primary);
+        box-shadow: none !important;
+    }
+
+    .ws-date-input-group .form-control:focus {
+        border-color: var(--ws-primary) !important;
+    }
+
+    .ws-summary-card {
+        background-color: var(--ws-canvas);
+        border: 1px solid var(--ws-border);
+        border-radius: var(--ws-radius-lg);
+        padding: 1.1rem 1.25rem;
+    }
+
+    .ws-tax-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.75rem 0;
+        border-top: 1px solid var(--ws-border);
+        border-bottom: 1px solid var(--ws-border);
+        margin: 0.5rem 0 0.85rem;
+        cursor: pointer;
+    }
+
+    .ws-tax-row .form-switch .form-check-input {
+        width: 2.75rem;
+        height: 1.5rem;
+        cursor: pointer;
+        border-color: var(--ws-border);
+        background-color: var(--ws-border);
+    }
+
+    .ws-tax-row .form-switch .form-check-input:checked {
+        background-color: var(--ws-primary);
+        border-color: var(--ws-primary);
+    }
+
+    .ws-btn-coral {
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        min-height: 48px;
+        padding: 0.75rem 1.5rem;
+        border-radius: var(--ws-radius-md);
+        background-color: var(--ws-coral-hover);
+        color: var(--ws-on-primary);
+        border: none;
+        font-size: 0.95rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: background-color var(--ws-transition-fast), opacity var(--ws-transition-fast);
+    }
+
+    .ws-btn-coral:hover:not(:disabled) {
+        background-color: var(--ws-coral);
+        color: var(--ws-on-primary);
+    }
+
+    .ws-btn-coral:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+
+    /* Owner / Logged-out Notice States */
+    .ws-owner-notice {
+        background-color: var(--ws-warning-bg);
+        color: var(--ws-warning-text);
+        border-radius: var(--ws-radius-lg);
+        padding: 1rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .ws-loggedout-card {
+        background-color: var(--ws-canvas);
+        border: 1px solid var(--ws-border);
+        border-radius: var(--ws-radius-lg);
+        padding: 2rem 1.25rem;
+        text-align: center;
+    }
+
+    .ws-lock-badge {
+        width: 48px;
+        height: 48px;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-surface);
+        border: 1px solid var(--ws-border);
+        color: var(--ws-primary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.75rem;
+    }
+
+    /* --- Sticky Right Reserve Card --- */
+    .ws-sticky-sidebar {
+        position: sticky;
+        top: 6.5rem;
+        z-index: 10;
+    }
+
+    .ws-reserve-card {
+        background-color: var(--ws-surface);
+        border: 1px solid var(--ws-border);
+        border-radius: var(--ws-radius-xl);
+        padding: 1.5rem;
+        box-shadow: var(--ws-shadow-md);
+    }
+
+    .ws-avail-pill {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.25rem 0.65rem;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-confirmed-bg);
+        color: var(--ws-confirmed-text);
+    }
+
     @media (max-width: 991px) {
-        .show-image-container {
-            height: 40vh;
-            border-radius: 1rem;
+        body {
+            padding-bottom: 5.25rem;
         }
-        .booking-card {
-            margin-top: 2rem;
+        .ws-show-container {
+            padding: 1.25rem 0.25rem 2.5rem;
+        }
+        .ws-show-title {
+            font-size: 1.8rem;
+        }
+        .ws-hero-frame {
+            aspect-ratio: 4 / 3;
+            border-radius: var(--ws-radius-lg);
+            margin-bottom: 1.75rem;
+        }
+        .ws-show-map-box {
+            height: 290px;
+        }
+        .ws-sticky-sidebar {
+            position: static;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .ws-show-title {
+            font-size: 1.55rem;
+        }
+        .ws-host-avatar {
+            width: 48px;
+            height: 48px;
+        }
+        .ws-owner-actions {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .ws-owner-actions form,
+        .ws-btn-dark,
+        .ws-btn-coral-outline {
+            width: 100%;
+        }
+        .ws-show-map-box {
+            height: 256px;
+        }
+        .ws-booking-box {
+            padding: 1.15rem;
+            border-radius: var(--ws-radius-lg);
+        }
+        .ws-avail-controls {
+            width: 100%;
+            flex-direction: column;
+            align-items: flex-start !important;
+        }
+        .ws-avail-btn {
+            width: 100%;
+        }
+    }
+
+    /* --- Mobile & Tablet Sticky Bottom Reserve Bar (< 992px) --- */
+    .ws-mobile-reserve-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1035;
+        background-color: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid var(--ws-border);
+        padding: 0.75rem 1rem;
+        box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    @media (min-width: 768px) and (max-width: 991px) {
+        .ws-mobile-reserve-bar {
+            padding: 0.75rem 1.5rem;
         }
     }
 </style>
 
-<div class="show-container">
-    
-    <h1 class="show-title"><%=listing.title%></h1>
-    <div class="show-subtitle">
-        <i class="fa-solid fa-star"></i> <span>New</span>
-        <span>·</span>
-        <u><i class="fa-solid fa-location-dot"></i> <%=listing.location%>, <%=listing.country%></u>
-        <span>·</span>
-        <span class="text-muted"><%=listing.category%></span>
+<div class="ws-show-container">
+
+    <!-- Header Title & Subtitle -->
+    <header>
+        <h1 class="ws-show-title"><%= listing.title %></h1>
+        <div class="ws-show-subtitle">
+            <span class="ws-rating-pill">
+                <span class="material-symbols-outlined" style="font-size: 18px; color: var(--ws-coral); font-variation-settings: 'FILL' 1;" aria-hidden="true">star</span>
+                <% if (avgRating) { %>
+                    <span class="tabular-nums"><%= avgRating %></span>
+                    <span class="text-muted fw-normal">(<%= validReviews.length %> <%= validReviews.length === 1 ? 'review' : 'reviews' %>)</span>
+                <% } else { %>
+                    <span>New</span>
+                <% } %>
+            </span>
+            <span class="text-muted" aria-hidden="true">&middot;</span>
+            <span class="d-inline-flex align-items-center gap-1 text-muted">
+                <span class="material-symbols-outlined" style="font-size: 18px; color: var(--ws-coral);" aria-hidden="true">location_on</span>
+                <span><%= listing.location %>, <%= listing.country %></span>
+            </span>
+            <span class="text-muted" aria-hidden="true">&middot;</span>
+            <span class="ws-cat-badge"><%= listing.category %></span>
+        </div>
+    </header>
+
+    <!-- Hero Image Showcase -->
+    <div class="ws-hero-frame">
+        <img src="<%= listing.image.url %>" alt="<%= listing.title %>">
     </div>
 
-    <div class="show-image-container shadow-sm">
-        <img src="<%=listing.image.url%>" alt="<%=listing.title%> Image">
-    </div>
+    <!-- Asymmetric 2-Column Layout -->
+    <div class="row g-4 g-lg-5 align-items-start">
 
-    <div class="row g-5">
-        
+        <!-- Left 8 Columns -->
         <div class="col-lg-8">
-            
-            <div class="host-section">
-                <div class="host-text">
-                    <h4>Hosted by <%= listing.owner?.username || "Unknown" %></h4>
-                    <p>Superhost · 4 years hosting</p>
-                </div>
-                <div class="host-avatar">
-                    <%= (listing.owner?.username || "U").charAt(0).toUpperCase() %>
-                </div>
-            </div>
 
-            <div class="description-section">
-                <p><%=listing.description%></p>
-            </div>
+            <!-- 1. Host Info Row -->
+            <section class="ws-detail-section">
+                <div class="ws-host-row">
+                    <div>
+                        <h2>Hosted by <%= ownerName %></h2>
+                        <p>Superhost &middot; 4 years hosting</p>
+                    </div>
+                    <div class="ws-host-avatar"><%= ownerInitials %></div>
+                </div>
+            </section>
 
-            <% if(currUser && listing.owner && listing.owner._id.equals(currUser._id)){ %>
-            <div class="owner-actions">
-                <a href="/listings/<%=listing._id%>/edit" class="btn-edit">Edit Property</a>
-                <form method="post" action="/listings/<%=listing._id%>?_method=DELETE" class="m-0">
-                    <button class="btn-delete">Delete Property</button>
-                </form>
-            </div>
+            <!-- 2. Description Block -->
+            <section class="ws-detail-section">
+                <h3 class="ws-section-heading">About this stay</h3>
+                <p class="ws-description-copy"><%= listing.description %></p>
+            </section>
+
+            <!-- 3. Conditional Owner Controls -->
+            <% if (isOwner) { %>
+                <section class="ws-detail-section">
+                    <div class="ws-owner-actions">
+                        <a href="/listings/<%= listing._id %>/edit" class="ws-btn-dark">
+                            <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">edit</span>
+                            <span>Edit Property</span>
+                        </a>
+                        <form method="post" action="/listings/<%= listing._id %>?_method=DELETE" class="m-0">
+                            <button type="submit" class="ws-btn-coral-outline">
+                                <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">delete</span>
+                                <span>Delete Property</span>
+                            </button>
+                        </form>
+                    </div>
+                </section>
             <% } %>
 
-            <div class="reviews-section">
-                
-                <% if(currUser){ %>
-                <div class="review-form-card">
-                    <h4 class="section-title mb-3">Leave a Review</h4>
-                    <form method="post" action="/listings/<%=listing._id%>/review" class="needs-validation" novalidate>
-                        
-                        <div class="mb-3">
-                            <label class="form-label fw-bold">Rating</label>
-                            <fieldset class="starability-grow m-0">
-                                <input type="radio" id="no-rate" class="input-no-rate" name="rating" value="0" checked aria-label="No rating." />
-                                <input type="radio" id="first-rate1" name="rating" value="1" />
-                                <label for="first-rate1" title="Terrible">1 star</label>
-                                <input type="radio" id="first-rate2" name="rating" value="2" />
-                                <label for="first-rate2" title="Not good">2 stars</label>
-                                <input type="radio" id="first-rate3" name="rating" value="3" />
-                                <label for="first-rate3" title="Average">3 stars</label>
-                                <input type="radio" id="first-rate4" name="rating" value="4" />
-                                <label for="first-rate4" title="Very good">4 stars</label>
-                                <input type="radio" id="first-rate5" name="rating" value="5" />
-                                <label for="first-rate5" title="Amazing">5 stars</label>
-                            </fieldset>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label for="comment" class="form-label fw-bold">Share your experience</label>
-                            <textarea name="comment" id="comment" cols="30" rows="4" class="form-control" placeholder="What was it like staying here?" required style="border-radius: 8px; resize: none;"></textarea>
-                            <div class="invalid-feedback">Please add a comment to submit your review.</div>
-                        </div>
-                        
-                        <button class="btn-edit border-0">Submit Review</button>
-                    </form>
-                </div>
+            <!-- 4. Guest Reviews Section -->
+            <section class="ws-detail-section">
+                <h2 class="ws-section-heading">Guest Reviews</h2>
+
+                <% if (currUser) { %>
+                    <div class="ws-review-form-card">
+                        <h3 class="fw-semibold mb-3" style="font-size: 1rem;">Leave a Review</h3>
+                        <form method="post" action="/listings/<%= listing._id %>/review" class="needs-validation" novalidate>
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold mb-1" style="font-size: 0.85rem;">Rating</label>
+                                <fieldset class="starability-grow m-0">
+                                    <input type="radio" id="no-rate" class="input-no-rate" name="rating" value="0" checked aria-label="No rating." />
+                                    <input type="radio" id="first-rate1" name="rating" value="1" />
+                                    <label for="first-rate1" title="Terrible">1 star</label>
+                                    <input type="radio" id="first-rate2" name="rating" value="2" />
+                                    <label for="first-rate2" title="Not good">2 stars</label>
+                                    <input type="radio" id="first-rate3" name="rating" value="3" />
+                                    <label for="first-rate3" title="Average">3 stars</label>
+                                    <input type="radio" id="first-rate4" name="rating" value="4" />
+                                    <label for="first-rate4" title="Very good">4 stars</label>
+                                    <input type="radio" id="first-rate5" name="rating" value="5" />
+                                    <label for="first-rate5" title="Amazing">5 stars</label>
+                                </fieldset>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="comment" class="form-label fw-semibold mb-1" style="font-size: 0.85rem;">Share your experience</label>
+                                <textarea name="comment" id="comment" rows="3" class="form-control ws-review-textarea" placeholder="What was it like staying here?" required></textarea>
+                                <div class="invalid-feedback">Please add a comment to submit your review.</div>
+                            </div>
+
+                            <div class="d-flex justify-content-end">
+                                <button type="submit" class="ws-btn-dark">Submit Review</button>
+                            </div>
+                        </form>
+                    </div>
                 <% } %>
 
-                <h4 class="section-title mt-4">Guest Reviews</h4>
-                
-                <% const validReviews = (listing.review || []).filter(r => r !== null); %>
-                <% if(validReviews.length > 0) { %>
-                    <div class="row row-cols-1 row-cols-md-2 g-4">
-                        <% for(review of validReviews){ %>
+                <% if (validReviews.length > 0) { %>
+                    <div class="row row-cols-1 row-cols-md-2 g-3">
+                        <% for (review of validReviews) { %>
+                            <%
+                                const revAuthor = (review.author && review.author.username) ? review.author.username : "Anonymous";
+                                const revInitials = revAuthor.slice(0, 2).toUpperCase();
+                            %>
                             <div class="col">
-                                <div class="review-card">
-                                    <div class="review-author">
-                                        <div class="review-author-avatar">
-                                            <%= (review.author && review.author.username) ? review.author.username.charAt(0).toUpperCase() : "A" %>
+                                <article class="ws-review-card">
+                                    <div class="d-flex align-items-center justify-content-between gap-2">
+                                        <div class="d-flex align-items-center gap-2.5">
+                                            <div class="ws-review-avatar me-2"><%= revInitials %></div>
+                                            <div>
+                                                <h4 class="m-0 fw-semibold" style="font-size: 0.9375rem; color: var(--ws-primary);"><%= revAuthor %></h4>
+                                                <% if (review.CreatedAt) { %>
+                                                    <span class="text-muted" style="font-size: 0.75rem;">
+                                                        <%= new Date(review.CreatedAt).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }) %>
+                                                    </span>
+                                                <% } %>
+                                            </div>
                                         </div>
-                                        <div class="review-author-info">
-                                            <h6><%= (review.author && review.author.username) ? review.author.username : "Anonymous" %></h6>
-                                            <p class="starability-result m-0" data-rating="<%=review.rating%>" style="transform: scale(0.6); transform-origin: left top; margin-bottom: -15px !important;"></p>
-                                        </div>
+                                        <p class="starability-result m-0" data-rating="<%= review.rating %>" style="transform: scale(0.65); transform-origin: right center;"></p>
                                     </div>
-                                    
-                                    <p class="review-text"><%=review.comment%></p>
-                                    
-                                    <% if(currUser && ((listing.owner && listing.owner._id.equals(currUser._id)) || (review.author && review.author._id.equals(currUser._id)))){ %>
-                                        <form method="post" action="/listings/<%=listing._id%>/review/<%=review._id%>?_method=DELETE" class="mt-auto">
-                                            <button class="btn-delete-sm">Remove Review</button>
+
+                                    <p class="m-0 flex-grow-1" style="font-size: 0.875rem; line-height: 1.55; color: var(--ws-primary);"><%= review.comment %></p>
+
+                                    <% if (currUser && ((listing.owner && listing.owner._id.equals(currUser._id)) || (review.author && review.author._id.equals(currUser._id)))) { %>
+                                        <form method="post" action="/listings/<%= listing._id %>/review/<%= review._id %>?_method=DELETE" class="m-0 mt-auto">
+                                            <button type="submit" class="ws-review-delete-btn">Remove Review</button>
                                         </form>
-                                    <%}%>
-                                </div>
+                                    <% } %>
+                                </article>
                             </div>
                         <% } %>
                     </div>
                 <% } else { %>
-                    <p class="text-muted">No reviews yet. Be the first to leave one!</p>
+                    <p class="text-muted m-0" style="font-size: 0.9rem;">No reviews yet. Be the first to leave one!</p>
                 <% } %>
-                
-            </div>
+            </section>
 
-            <!-- Booking Section -->
+            <!-- 5. Location Map Section -->
+            <section class="ws-detail-section">
+                <h2 class="ws-section-heading">Where you'll be</h2>
+                <% if (listing.geometry && listing.geometry.coordinates && listing.geometry.coordinates.length === 2 && typeof listing.geometry.coordinates[0] === 'number' && typeof listing.geometry.coordinates[1] === 'number') { %>
+                    <link rel="stylesheet" href="/vendor/maplibre-gl/maplibre-gl.css">
+                    <script src="/vendor/maplibre-gl/maplibre-gl.js"></script>
+
+                    <div
+                        id="listingShowMap"
+                        class="ws-show-map-box"
+                        data-lng="<%= listing.geometry.coordinates[0] %>"
+                        data-lat="<%= listing.geometry.coordinates[1] %>"
+                        data-title="<%= listing.title %>"
+                        data-location="<%= listing.location || '' %>"
+                        data-address="<%= listing.address || '' %>"
+                    ></div>
+
+                    <script src="/js/listing-show-map.js"></script>
+                <% } else { %>
+                    <div class="ws-loggedout-card py-4">
+                        <div class="ws-lock-badge">
+                            <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">location_off</span>
+                        </div>
+                        <p class="text-muted m-0" style="font-size: 0.9rem;">Map location is not available for this stay yet.</p>
+                    </div>
+                <% } %>
+            </section>
+
+            <!-- 6. Interactive "Book Your Stay" Section -->
             <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
             <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 
-            <div class="booking-section mt-5 pt-4 border-top" id="bookingSection">
-                <h4 class="section-title mb-3"><i class="fa-regular fa-calendar-check text-danger me-2"></i>Book Your Stay</h4>
-                
+            <section class="ws-booking-box" id="bookingSection">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                    <h2 class="ws-section-heading m-0">Book Your Stay</h2>
+                    <% if (currUser && !isOwner) { %>
+                        <div class="d-flex flex-wrap align-items-center gap-2 ws-avail-controls">
+                            <button type="button" class="ws-avail-btn" id="checkAvailabilityBtn">
+                                <span class="material-symbols-outlined" style="font-size: 18px; color: var(--ws-coral);" aria-hidden="true">calendar_month</span>
+                                <span>Check Availability</span>
+                            </button>
+                            <span id="availabilityStatus" class="text-muted" style="font-size: 0.8125rem;">
+                                Click to load booked dates.
+                            </span>
+                        </div>
+                    <% } %>
+                </div>
+
                 <% if (currUser) { %>
-                    <% if (listing.owner && listing.owner._id.equals(currUser._id)) { %>
-                        <div class="alert alert-warning border-0 rounded-3" style="background-color: #fef3c7; color: #92400e;">
-                            <i class="fa-solid fa-circle-info me-2"></i> You are the owner of this property. Owners cannot book their own listings.
+                    <% if (isOwner) { %>
+                        <div class="ws-owner-notice">
+                            <span class="material-symbols-outlined" style="font-size: 22px; flex-shrink: 0;" aria-hidden="true">info</span>
+                            <span>You are the owner of this property. Owners cannot book their own listings.</span>
                         </div>
                     <% } else { %>
-                        <div class="card border-0 p-4 shadow-sm bg-white" style="border-radius: 16px; border: 1px solid #ebebeb !important;">
-                            <div class="row g-3 align-items-center mb-3">
-                                <div class="col-sm-6">
-                                    <button type="button" class="btn btn-outline-dark w-100 py-2 fw-semibold" id="checkAvailabilityBtn" style="border-radius: 10px;">
-                                        <i class="fa-solid fa-calendar-days text-danger me-2"></i> Check Availability
-                                    </button>
-                                </div>
-                                <div class="col-sm-6 text-muted text-sm-start text-center" style="font-size: 0.85rem;" id="availabilityStatus">
-                                    Click to check booked dates and unlock the calendar.
+                        <form method="POST" action="/listings/<%= listing._id %>/book" class="needs-validation" novalidate id="bookingForm">
+                            <div class="mb-3">
+                                <label for="dateRange" class="form-label fw-semibold mb-1" style="font-size: 0.85rem;">Select Date Range</label>
+                                <div class="input-group ws-date-input-group">
+                                    <span class="input-group-text">
+                                        <span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">calendar_today</span>
+                                    </span>
+                                    <input
+                                        type="text"
+                                        id="dateRange"
+                                        class="form-control"
+                                        placeholder="Choose check-in and check-out dates"
+                                        readonly
+                                        required
+                                        disabled
+                                    >
+                                    <div class="invalid-feedback">Please select a valid date range.</div>
                                 </div>
                             </div>
 
-                            <form method="POST" action="/listings/<%= listing._id %>/book" class="needs-validation" novalidate id="bookingForm">
-                                <div class="mb-3">
-                                    <label for="dateRange" class="form-label fw-bold text-dark" style="font-size: 0.9rem;">Select Date Range</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text bg-white border-end-0" style="border-radius: 10px 0 0 10px; border: 1px solid #b0b0b0;"><i class="fa-regular fa-calendar-days text-muted"></i></span>
-                                        <input type="text" id="dateRange" class="form-control bg-white border-start-0" placeholder="Choose check-in and check-out dates" readonly required disabled style="border-radius: 0 10px 10px 0; border: 1px solid #b0b0b0; height: 50px;">
-                                        <div class="invalid-feedback">Please select a valid date range.</div>
+                            <input type="hidden" name="checkIn" id="checkIn" required>
+                            <input type="hidden" name="checkOut" id="checkOut" required>
+
+                            <!-- Stay Summary Sub-Card -->
+                            <div id="bookingSummary" class="ws-summary-card mb-3 d-none">
+                                <h3 class="fw-bold mb-3" style="font-size: 0.95rem;">Stay Summary</h3>
+
+                                <div class="d-flex justify-content-between mb-2" style="font-size: 0.875rem;">
+                                    <span class="text-muted">Selected Dates</span>
+                                    <span id="selectedDatesText" class="fw-semibold text-end tabular-nums"></span>
+                                </div>
+
+                                <div class="d-flex justify-content-between mb-2" style="font-size: 0.875rem;">
+                                    <span class="text-muted">Nights count</span>
+                                    <span id="nightsCountText" class="fw-semibold tabular-nums"></span>
+                                </div>
+
+                                <div class="d-flex justify-content-between mb-2" style="font-size: 0.875rem;">
+                                    <span class="text-muted">Nightly Rate</span>
+                                    <span class="fw-semibold tabular-nums">&#8377;<%= listing.price.toLocaleString('en-IN') %> / night</span>
+                                </div>
+
+                                <div class="ws-tax-row" id="bookingTaxToggle">
+                                    <div class="d-flex flex-column">
+                                        <label for="bookingTaxSwitch" style="font-size: 0.875rem; font-weight: 600; cursor: pointer; margin: 0;">Total after taxes</label>
+                                        <span style="font-size: 0.78rem; color: var(--ws-muted);">Includes 17% service fees &amp; taxes</span>
+                                    </div>
+                                    <div class="form-check form-switch m-0">
+                                        <input class="form-check-input m-0" type="checkbox" role="switch" id="bookingTaxSwitch" onclick="event.stopPropagation()" checked>
                                     </div>
                                 </div>
 
-                                <input type="hidden" name="checkIn" id="checkIn" required>
-                                <input type="hidden" name="checkOut" id="checkOut" required>
-
-                                <!-- Booking Summary Card -->
-                                <div id="bookingSummary" class="card border-0 p-3 mb-3 d-none" style="border-radius: 12px; background-color: #fafafa; border: 1px solid #ebebeb !important;">
-                                    <h6 class="fw-bold text-dark mb-3" style="font-size: 0.95rem;">Stay Summary</h6>
-                                    
-                                    <div class="d-flex justify-content-between mb-2" style="font-size: 0.9rem;">
-                                        <span class="text-muted">Dates:</span>
-                                        <span id="selectedDatesText" class="fw-semibold text-dark text-end"></span>
-                                    </div>
-                                    
-                                    <div class="d-flex justify-content-between mb-2" style="font-size: 0.9rem;">
-                                        <span class="text-muted">Nights:</span>
-                                        <span id="nightsCountText" class="fw-semibold text-dark"></span>
-                                    </div>
-                                    
-                                    <div class="d-flex justify-content-between mb-2" style="font-size: 0.9rem;">
-                                        <span class="text-muted">Rate:</span>
-                                        <span class="fw-semibold text-dark">₹<%= listing.price.toLocaleString() %> / night</span>
-                                    </div>
-
-                                    <hr class="my-2" style="border-top: 1px solid #ebebeb;">
-                                    
-                                    <div class="d-flex justify-content-between align-items-center mb-3">
-                                        <span class="fw-bold text-dark" style="font-size: 1rem;">Total Cost:</span>
-                                        <div class="text-end">
-                                            <span class="fw-extrabold text-dark fs-5">₹<span id="totalPriceText" data-base="0" data-tax="0">0</span></span>
-                                        </div>
-                                    </div>
-
-                                    <!-- Tax Toggle matching site standard -->
-                                    <div class="tax-toggle" id="bookingTaxToggle" style="border: 1px solid rgba(0,0,0,0.1); border-radius: 10px; padding: 0.6rem 0.8rem; background-color: #fff; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: space-between;">
-                                        <div class="tax-text-col" style="display: flex; flex-direction: column;">
-                                            <label for="bookingTaxSwitch" style="font-size: 0.85rem; font-weight: 600; cursor: pointer; margin: 0; color: #222;">Total after taxes</label>
-                                            <span class="tax-subtext" style="font-size: 0.72rem; color: #717171; margin-top: 0.1rem;">Includes 17% service fees & taxes</span>
-                                        </div>
-                                        <div class="form-check form-switch m-0">
-                                            <input class="form-check-input m-0" type="checkbox" role="switch" id="bookingTaxSwitch" style="cursor: pointer;" onclick="event.stopPropagation()" checked>
-                                        </div>
-                                    </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-bold" style="font-size: 1rem;">Total Cost</span>
+                                    <span class="fw-bold tabular-nums" style="font-size: 1.2rem;">
+                                        &#8377;<span id="totalPriceText" data-base="0" data-tax="0">0</span>
+                                    </span>
                                 </div>
+                            </div>
 
-                                <button type="submit" class="btn-reserve w-100 py-3 mt-2 text-white" id="bookBtn" disabled style="font-weight: 700; border-radius: 10px; font-size: 1rem;">
-                                    <i class="fa-solid fa-bolt me-2"></i> Book Stay
-                                </button>
-                            </form>
-                        </div>
+                            <button type="submit" class="ws-btn-coral" id="bookBtn" disabled>
+                                <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">bolt</span>
+                                <span>Book Stay</span>
+                            </button>
+                        </form>
                     <% } %>
                 <% } else { %>
-                    <div class="card border-0 p-4 text-center bg-white shadow-sm" style="border-radius: 16px; border: 1px solid #ebebeb !important;">
-                        <i class="fa-solid fa-user-lock text-muted mb-3" style="font-size: 2.5rem;"></i>
-                        <h5 class="fw-bold text-dark">Login to book your stay</h5>
-                        <p class="text-muted" style="font-size: 0.9rem;">You need to log in to WanderStay to select dates and complete your reservation.</p>
-                        <a href="/login" class="btn-edit d-inline-block mx-auto mt-2 px-5 py-2">Login Now</a>
+                    <div class="ws-loggedout-card">
+                        <div class="ws-lock-badge">
+                            <span class="material-symbols-outlined" style="font-size: 22px;" aria-hidden="true">lock</span>
+                        </div>
+                        <h3 class="fw-semibold mb-1" style="font-size: 1.05rem;">Login to book your stay</h3>
+                        <p class="text-muted mb-3" style="font-size: 0.85rem;">Sign in to check live dates and confirm your reservation.</p>
+                        <a href="/login" class="ws-btn-coral d-inline-flex w-auto px-4">Login Now</a>
                     </div>
                 <% } %>
-            </div>
-
-            <!-- Map Location Section -->
-            <div class="map-section mt-5 pt-4 border-top">
-                <h4 class="section-title mb-3"><i class="fa-regular fa-map text-danger me-2"></i>Where you'll be</h4>
-                <% if (listing.geometry && listing.geometry.coordinates && listing.geometry.coordinates.length === 2 && typeof listing.geometry.coordinates[0] === 'number' && typeof listing.geometry.coordinates[1] === 'number') { %>
-                    <!-- MapLibre Assets for Show Page -->
-                    <link rel="stylesheet" href="/vendor/maplibre-gl/maplibre-gl.css">
-                    <script src="/vendor/maplibre-gl/maplibre-gl.js"></script>
-                    
-                    <div id="listingShowMap" 
-                         data-lng="<%= listing.geometry.coordinates[0] %>" 
-                         data-lat="<%= listing.geometry.coordinates[1] %>" 
-                         data-title="<%= listing.title %>" 
-                         data-location="<%= listing.location || '' %>"
-                         data-address="<%= listing.address || '' %>"
-                         style="width: 100%; height: 350px; border-radius: 16px; border: 1px solid #ebebeb; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.03);"
-                    ></div>
-                    
-                    <script src="/js/listing-show-map.js"></script>
-                <% } else { %>
-                    <div class="alert alert-light border rounded-3 p-4 text-center" style="background-color: #fafafa; border-color: #ebebeb !important;">
-                        <i class="fa-solid fa-map-location-dot text-muted mb-2" style="font-size: 2rem;"></i>
-                        <p class="text-muted m-0" style="font-size: 0.95rem;">Map location is not available for this stay yet.</p>
-                    </div>
-                <% } %>
-            </div>
+            </section>
         </div>
 
-        <div class="col-lg-4">
-            <div class="sticky-card-wrapper">
-                <div class="booking-card">
-                    <div class="booking-price">
-                        <i class="fa-solid fa-indian-rupee-sign" style="font-size: 1.1rem;"></i> <%=listing.price.toLocaleString()%> 
-                        <span>/ night</span>
+        <!-- Right 4-Column Sticky Reserve Sidebar (Desktop >= 992px) -->
+        <aside class="col-lg-4 d-none d-lg-block">
+            <div class="ws-sticky-sidebar">
+                <div class="ws-reserve-card">
+                    <div class="d-flex align-items-baseline justify-content-between gap-2 mb-2">
+                        <div class="tabular-nums" style="font-size: 1.45rem; font-weight: 700; color: var(--ws-primary);">
+                            &#8377;<%= listing.price.toLocaleString('en-IN') %>
+                            <span style="font-size: 0.9rem; font-weight: 400; color: var(--ws-muted);">/ night</span>
+                        </div>
+                        <span class="ws-avail-pill">Available</span>
                     </div>
-                    
-                    <button class="btn-reserve mt-2" id="stickyReserveBtn">Reserve</button>
-                    
-                    <div class="text-center text-muted mt-3" style="font-size: 0.85rem;">
+
+                    <p class="text-muted mb-3" id="sidebarDatesPreview" style="font-size: 0.8125rem;">
+                        Check live availability below to lock your dates
+                    </p>
+
+                    <button type="button" class="ws-btn-coral" id="stickyReserveBtn">Reserve</button>
+
+                    <p class="text-center text-muted mt-3 mb-0" style="font-size: 0.8125rem;">
                         You won't be charged yet
-                    </div>
+                    </p>
                 </div>
             </div>
-        </div>
+        </aside>
 
+    </div>
+</div>
+
+<!-- Mobile & Tablet Sticky Bottom Reserve Bar (< 992px) -->
+<div class="ws-mobile-reserve-bar d-lg-none">
+    <div class="d-flex align-items-center justify-content-between gap-3 mx-auto" style="max-width: 960px;">
+        <div class="min-w-0">
+            <div class="tabular-nums" style="font-size: 1.125rem; font-weight: 700; color: var(--ws-primary); line-height: 1.2;">
+                &#8377;<%= listing.price.toLocaleString('en-IN') %>
+                <span style="font-size: 0.8125rem; font-weight: 400; color: var(--ws-muted);">/ night</span>
+            </div>
+            <div class="text-muted text-truncate" id="mobileSidebarDatesPreview" style="font-size: 0.78rem;">
+                Check dates to book
+            </div>
+        </div>
+        <button type="button" class="ws-btn-coral w-auto px-4 flex-shrink-0" id="mobileStickyReserveBtn" style="min-height: 44px;">
+            Reserve
+        </button>
     </div>
 </div>
 
@@ -543,46 +860,47 @@
         const bookBtn = document.getElementById("bookBtn");
         const bookingTaxSwitch = document.getElementById("bookingTaxSwitch");
         const bookingTaxToggle = document.getElementById("bookingTaxToggle");
-        
+        const sidebarDatesPreview = document.getElementById("sidebarDatesPreview");
+        const mobileSidebarDatesPreview = document.getElementById("mobileSidebarDatesPreview");
+
         let fpInstance = null;
         let bookedRanges = [];
-        
-        // Smooth scroll for the reserve button on the right
+
+        // Smooth scroll for Reserve buttons (Desktop & Mobile/Tablet)
+        const scrollToBooking = () => {
+            const bookingSec = document.getElementById("bookingSection");
+            if (bookingSec) {
+                bookingSec.scrollIntoView({ behavior: "smooth" });
+            }
+        };
+
         const stickyReserveBtn = document.getElementById("stickyReserveBtn");
-        if (stickyReserveBtn) {
-            stickyReserveBtn.addEventListener("click", function() {
-                const bookingSec = document.getElementById("bookingSection");
-                if (bookingSec) {
-                    bookingSec.scrollIntoView({ behavior: 'smooth' });
-                }
-            });
-        }
+        if (stickyReserveBtn) stickyReserveBtn.addEventListener("click", scrollToBooking);
+
+        const mobileStickyReserveBtn = document.getElementById("mobileStickyReserveBtn");
+        if (mobileStickyReserveBtn) mobileStickyReserveBtn.addEventListener("click", scrollToBooking);
 
         if (checkAvailabilityBtn) {
             checkAvailabilityBtn.addEventListener("click", async function () {
                 checkAvailabilityBtn.disabled = true;
-                checkAvailabilityBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Loading...';
-                
+                checkAvailabilityBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>Loading...';
+
                 try {
                     const response = await fetch("/listings/<%= listing._id %>/bookings");
                     if (!response.ok) {
                         throw new Error("Could not fetch bookings");
                     }
                     const data = await response.json();
-                    
-                    // Bookings returned are array of { checkIn, checkOut }
-                    bookedRanges = data.map(b => {
-                        return {
-                            from: new Date(b.checkIn),
-                            to: new Date(b.checkOut)
-                        };
-                    });
-                    
-                    // Initialize/Update Flatpickr
+
+                    bookedRanges = data.map(b => ({
+                        from: new Date(b.checkIn),
+                        to: new Date(b.checkOut)
+                    }));
+
                     if (fpInstance) {
                         fpInstance.destroy();
                     }
-                    
+
                     fpInstance = flatpickr(dateRangeInput, {
                         mode: "range",
                         minDate: "today",
@@ -592,8 +910,7 @@
                             if (selectedDates.length === 2) {
                                 const start = selectedDates[0];
                                 const end = selectedDates[1];
-                                
-                                // Check if any booked date is in between the selection
+
                                 let conflict = false;
                                 for (let range of bookedRanges) {
                                     if (start < range.to && end > range.from) {
@@ -601,7 +918,7 @@
                                         break;
                                     }
                                 }
-                                
+
                                 if (conflict) {
                                     alert("Your selection overlaps with an existing booking. Please pick another range.");
                                     instance.clear();
@@ -612,42 +929,47 @@
                                     return;
                                 }
 
-                                // Format dates in YYYY-MM-DD local timezone format
                                 const formatDateLocal = (date) => {
                                     const year = date.getFullYear();
-                                    const month = String(date.getMonth() + 1).padStart(2, '0');
-                                    const day = String(date.getDate()).padStart(2, '0');
+                                    const month = String(date.getMonth() + 1).padStart(2, "0");
+                                    const day = String(date.getDate()).padStart(2, "0");
                                     return `${year}-${month}-${day}`;
                                 };
 
                                 checkInHidden.value = formatDateLocal(start);
                                 checkOutHidden.value = formatDateLocal(end);
-                                
-                                // Calc nights
+
                                 const diffDays = Math.round((end - start) / (1000 * 60 * 60 * 24));
                                 if (diffDays <= 0) {
                                     bookBtn.disabled = true;
                                     return;
                                 }
-                                
-                                // Update Summary
-                                selectedDatesText.textContent = `${start.toLocaleDateString()} - ${end.toLocaleDateString()}`;
-                                nightsCountText.textContent = `${diffDays} ${diffDays === 1 ? 'night' : 'nights'}`;
-                                
+
+                                const dateLabel = `${start.toLocaleDateString("en-IN", { day: "numeric", month: "short" })} – ${end.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`;
+                                const nightsLabel = `${diffDays} ${diffDays === 1 ? "night" : "nights"}`;
+
+                                selectedDatesText.textContent = dateLabel;
+                                nightsCountText.textContent = nightsLabel;
+                                if (sidebarDatesPreview) {
+                                    sidebarDatesPreview.textContent = `${dateLabel} · ${nightsLabel}`;
+                                }
+                                if (mobileSidebarDatesPreview) {
+                                    mobileSidebarDatesPreview.textContent = `${dateLabel} · ${nightsLabel}`;
+                                }
+
                                 const baseRate = <%= listing.price %>;
                                 const baseTotal = diffDays * baseRate;
                                 const taxTotal = Math.round(baseTotal * 1.17);
-                                
+
                                 totalPriceText.setAttribute("data-base", baseTotal);
                                 totalPriceText.setAttribute("data-tax", taxTotal);
-                                
-                                // Set total based on active tax switch status
+
                                 if (bookingTaxSwitch.checked) {
-                                    totalPriceText.textContent = taxTotal.toLocaleString('en-IN');
+                                    totalPriceText.textContent = taxTotal.toLocaleString("en-IN");
                                 } else {
-                                    totalPriceText.textContent = baseTotal.toLocaleString('en-IN');
+                                    totalPriceText.textContent = baseTotal.toLocaleString("en-IN");
                                 }
-                                
+
                                 bookingSummary.classList.remove("d-none");
                                 bookBtn.disabled = false;
                             } else {
@@ -658,40 +980,38 @@
                             }
                         }
                     });
-                    
+
                     dateRangeInput.disabled = false;
-                    availabilityStatus.innerHTML = '<span class="text-success fw-bold"><i class="fa-solid fa-circle-check"></i> Dates Loaded.</span> Calendar unlocked!';
-                    checkAvailabilityBtn.innerHTML = '<i class="fa-solid fa-arrows-rotate me-2"></i>Refresh Dates';
+                    availabilityStatus.innerHTML = '<span class="badge rounded-pill" style="background: var(--ws-confirmed-bg); color: var(--ws-confirmed-text); font-weight: 600;">Dates Loaded. Calendar unlocked!</span>';
+                    checkAvailabilityBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">refresh</span><span>Refresh Dates</span>';
                     checkAvailabilityBtn.disabled = false;
-                    
-                    // Open Flatpickr calendar instantly
+
                     setTimeout(() => fpInstance.open(), 100);
-                    
                 } catch (err) {
                     console.error(err);
-                    availabilityStatus.innerHTML = '<span class="text-danger fw-bold"><i class="fa-solid fa-triangle-exclamation"></i> Error loading dates.</span>';
-                    checkAvailabilityBtn.innerHTML = '<i class="fa-solid fa-triangle-exclamation me-2"></i>Retry';
+                    availabilityStatus.innerHTML = '<span class="text-danger fw-semibold">Error loading dates.</span>';
+                    checkAvailabilityBtn.innerHTML = '<span class="material-symbols-outlined" style="font-size: 18px;" aria-hidden="true">warning</span><span>Retry</span>';
                     checkAvailabilityBtn.disabled = false;
                 }
             });
         }
-        
-        // Tax switch toggle functionality
-        if (bookingTaxSwitch) {
-            bookingTaxToggle.addEventListener("click", function() {
+
+        if (bookingTaxSwitch && bookingTaxToggle) {
+            bookingTaxToggle.addEventListener("click", function (e) {
+                if (e.target.closest("label") || e.target === bookingTaxSwitch) return;
                 bookingTaxSwitch.click();
             });
-            
-            bookingTaxSwitch.addEventListener("change", function() {
+
+            bookingTaxSwitch.addEventListener("change", function () {
                 const baseTotal = parseInt(totalPriceText.getAttribute("data-base")) || 0;
                 const taxTotal = parseInt(totalPriceText.getAttribute("data-tax")) || 0;
-                
+
                 totalPriceText.style.opacity = 0;
                 setTimeout(() => {
                     if (bookingTaxSwitch.checked) {
-                        totalPriceText.textContent = taxTotal.toLocaleString('en-IN');
+                        totalPriceText.textContent = taxTotal.toLocaleString("en-IN");
                     } else {
-                        totalPriceText.textContent = baseTotal.toLocaleString('en-IN');
+                        totalPriceText.textContent = baseTotal.toLocaleString("en-IN");
                     }
                     totalPriceText.style.opacity = 1;
                 }, 150);
