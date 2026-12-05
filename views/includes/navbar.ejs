@@ -52,33 +52,7 @@
                 <span>Add new listing</span>
             </a>
 
-            <!-- Tablet & Desktop Language Switcher Dropdown -->
-            <div class="dropdown d-none d-md-block">
-                <button
-                    type="button"
-                    class="ws-icon-btn"
-                    data-bs-toggle="dropdown"
-                    data-bs-auto-close="outside"
-                    aria-expanded="false"
-                    aria-label="Select Language"
-                    title="Select Language"
-                >
-                    <span class="material-symbols-outlined" style="font-size: 20px;" aria-hidden="true">language</span>
-                </button>
-                <div class="dropdown-menu dropdown-menu-end ws-dropdown-menu p-2">
-                    <div class="ws-lang-box m-0 border-0 bg-transparent p-1">
-                        <span class="ws-lang-label">
-                            <span class="material-symbols-outlined" style="font-size: 15px;" aria-hidden="true">translate</span>
-                            Select Language
-                        </span>
-                        <div id="desktop-lang-container">
-                            <div id="translate-wrapper" class="custom-translate">
-                                <div id="google_translate_element"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <!-- Desktop Language Switcher Removed -->
 
             <!-- Profile Pill & Account Dropdown -->
             <div class="dropdown">
@@ -164,17 +138,6 @@
                         </a>
                     </li>
 
-                    <!-- Mobile-Only Google Translate Selector inside Dropdown -->
-                    <li class="d-md-none">
-                        <div class="ws-lang-box">
-                            <span class="ws-lang-label">
-                                <span class="material-symbols-outlined" style="font-size: 15px;" aria-hidden="true">language</span>
-                                Select Language
-                            </span>
-                            <div id="mobile-lang-container"></div>
-                        </div>
-                    </li>
-
                     <% if (currUser) { %>
                         <li><hr class="ws-dropdown-divider"></li>
                         <li>
@@ -223,27 +186,6 @@
         };
         window.addEventListener("scroll", handleScroll, { passive: true });
         handleScroll();
-
-        // --- Dynamic Language Element Mover (Desktop/Tablet >=768px vs Mobile <768px) ---
-        const translateWrapper = document.getElementById("translate-wrapper");
-        const desktopContainer = document.getElementById("desktop-lang-container");
-        const mobileContainer = document.getElementById("mobile-lang-container");
-
-        const moveLanguageWidget = () => {
-            if (!translateWrapper) return;
-            if (window.innerWidth < 768) {
-                if (mobileContainer && !mobileContainer.contains(translateWrapper)) {
-                    mobileContainer.appendChild(translateWrapper);
-                }
-            } else {
-                if (desktopContainer && !desktopContainer.contains(translateWrapper)) {
-                    desktopContainer.appendChild(translateWrapper);
-                }
-            }
-        };
-
-        window.addEventListener("resize", moveLanguageWidget);
-        moveLanguageWidget();
 
         // --- Contextual Show/Hide Logic based on URL ---
         const currentPath = window.location.pathname;
@@ -315,14 +257,4 @@
             });
         }
     });
-
-    // --- Google Translate Initialization ---
-    function googleTranslateElementInit() {
-        new google.translate.TranslateElement({
-            pageLanguage: "en",
-            includedLanguages: "en,hi,fr,es,de,zh,ar,ru",
-            layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-        }, "google_translate_element");
-    }
 </script>
-<script type="text/javascript" src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>

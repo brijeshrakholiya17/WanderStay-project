@@ -3,6 +3,7 @@ if (process.env.NODE_ENV != "production") {
 }
 
 const express = require("express");
+const compression = require("compression");
 const app = express();
 const mongoose = require("mongoose");
 const path = require("path");
@@ -24,8 +25,10 @@ const db_url = process.env.ATLASDB_URL;
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
-app.use(express.static(path.join(__dirname, "/public")));
-app.use(express.static(path.join(__dirname, "/assets")));
+app.use(compression());
+app.use("/vendor", express.static(path.join(__dirname, "public", "vendor"), { maxAge: "7d", immutable: true }));
+app.use(express.static(path.join(__dirname, "/public"), { maxAge: "1d" }));
+app.use(express.static(path.join(__dirname, "/assets"), { maxAge: "7d" }));
 
 // Serve the red SVG favicon at the legacy filename so browsers requesting
 // "/wanderlust icon.png" will receive the red SVG without needing a PNG binary.

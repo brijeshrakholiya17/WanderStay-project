@@ -611,7 +611,9 @@ module.exports.getBookings = async (req, res) => {
 };
 
 module.exports.renderMapPage = async (req, res) => {
-    const listings = await Listing.find({}).populate("owner");
+    const listings = await Listing.find({ "geometry.coordinates.1": { $exists: true } })
+        .select("title price location country address category image.url geometry.coordinates")
+        .lean();
 
     const mapListings = listings
         .filter(listing => {

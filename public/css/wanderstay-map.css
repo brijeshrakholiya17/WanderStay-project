@@ -238,6 +238,45 @@
     height: 100%;
 }
 
+/* --- Lightweight Map Loading Shimmer Overlay --- */
+.ws-map-loader {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(110deg, #f1f1ee 8%, #faf9f6 18%, #f1f1ee 33%);
+    background-size: 200% 100%;
+    animation: wsMapShimmer 1.4s linear infinite;
+    transition: opacity 220ms ease-out;
+}
+
+.ws-map-loader.ws-map-loader--hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ws-map-loader-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.625rem 1.15rem;
+    border-radius: var(--ws-radius-full, 9999px);
+    background-color: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--ws-border, #ebebeb);
+    box-shadow: var(--ws-shadow-md, 0 6px 20px rgba(0, 0, 0, 0.08));
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--ws-primary, #222222);
+}
+
+@keyframes wsMapShimmer {
+    to {
+        background-position-x: -200%;
+    }
+}
+
 /* --- Sidebar Cards (Stitch Design) --- */
 .sidebar-card {
     display: flex;
