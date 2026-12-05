@@ -1,172 +1,315 @@
 <% layout("/layouts/boilerplate") %>
 
 <style>
-    body, .page1, .card {
-        background-color: #FAF9F6 !important;
-        font-family: "Plus Jakarta Sans", sans-serif;
+    .ws-wishlist-page {
+        padding: 2rem 0 4rem;
     }
 
-    /* --- Wishlist Header & Controls --- */
+    /* --- Header Row --- */
     .wishlist-header-container {
         display: flex;
-        align-items: flex-end;
+        align-items: center;
         justify-content: space-between;
         flex-wrap: wrap;
-        gap: 1.5rem;
-        margin: 2rem 0 1.5rem 0;
+        gap: 1rem 1.5rem;
         padding-bottom: 1.5rem;
-        border-bottom: 1px solid #ebebeb;
+        margin-bottom: 2rem;
+        border-bottom: 1px solid var(--ws-border);
     }
 
     .wishlist-title-group h1 {
-        font-size: 2.2rem;
+        font-size: 1.75rem;
         font-weight: 700;
-        color: #222;
-        margin-bottom: 0.2rem;
-        letter-spacing: -0.5px;
+        letter-spacing: -0.02em;
+        color: var(--ws-primary);
+        margin-bottom: 0.25rem;
     }
 
     .wishlist-title-group p {
-        color: #717171;
-        font-size: 0.95rem;
+        color: var(--ws-muted);
+        font-size: 0.875rem;
         margin: 0;
     }
 
-    /* --- Tax Toggle & Back Button --- */
     .wishlist-actions {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 1rem;
+        gap: 0.875rem;
     }
 
+    /* Pill Tax Toggle */
     .tax-toggle {
-        display: flex; align-items: center; justify-content: space-between; gap: 0.8rem;
-        border: 1px solid rgba(0,0,0,0.1); border-radius: 12px;
-        padding: 0.6rem 1rem; background-color: #fff;
-        cursor: pointer; transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.75rem;
+        border: 1px solid var(--ws-border);
+        border-radius: var(--ws-radius-full);
+        padding: 0.5rem 1rem;
+        min-height: 44px;
+        background-color: var(--ws-surface);
+        cursor: pointer;
+        transition: border-color var(--ws-transition-fast);
     }
-    .tax-toggle:hover { border-color: #222; background-color: #f8f9fa; }
-    .tax-toggle label { font-size: 0.9rem; font-weight: 600; cursor: pointer; margin: 0; color: #222; }
-    .form-switch .form-check-input { width: 2.5em; height: 1.25em; cursor: pointer; margin: 0;}
-    .form-switch .form-check-input:checked { background-color: #222; border-color: #222; }
+
+    .tax-toggle:hover {
+        border-color: var(--ws-primary);
+    }
+
+    .tax-toggle label {
+        font-size: 0.8125rem;
+        font-weight: 600;
+        cursor: pointer;
+        margin: 0;
+        color: var(--ws-primary);
+    }
+
+    .tax-toggle .form-switch .form-check-input {
+        width: 2.75rem;
+        height: 1.5rem;
+        cursor: pointer;
+        margin: 0;
+        border-color: var(--ws-border);
+        background-color: var(--ws-border);
+    }
+
+    .tax-toggle .form-switch .form-check-input:checked {
+        background-color: var(--ws-primary);
+        border-color: var(--ws-primary);
+    }
 
     .btn-back {
-        background-color: #fff;
-        border: 1px solid #222;
-        color: #222;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0.5rem 1.25rem;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-primary);
+        color: var(--ws-on-primary);
         font-weight: 600;
-        font-size: 0.9rem;
-        padding: 0.6rem 1.2rem;
-        border-radius: 12px;
+        font-size: 0.8125rem;
         text-decoration: none;
-        transition: all 0.2s ease;
+        transition: opacity var(--ws-transition-fast);
     }
+
     .btn-back:hover {
-        background-color: #f8f9fa;
-        color: #222;
-        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        opacity: 0.9;
+        color: var(--ws-on-primary);
     }
 
     /* --- Empty State --- */
     .empty-state {
         text-align: center;
-        padding: 6rem 1rem;
-        background: #fff;
-        border: 1px dashed #ddd;
-        border-radius: 1.5rem;
-        margin-top: 2rem;
+        padding: 5rem 1rem;
+        max-width: 28rem;
+        margin: 0 auto;
     }
-    .empty-state i {
-        font-size: 4rem;
-        color: #fe424d;
-        margin-bottom: 1.5rem;
-        opacity: 0.8;
+
+    .ws-empty-heart-badge {
+        width: 64px;
+        height: 64px;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-coral-tint);
+        color: var(--ws-coral);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
     }
+
     .empty-state h3 {
         font-weight: 700;
-        color: #222;
-        margin-bottom: 0.5rem;
+        font-size: 1.375rem;
+        color: var(--ws-primary);
+        margin-bottom: 0.4rem;
     }
+
     .empty-state p {
-        color: #717171;
-        margin-bottom: 1.5rem;
+        color: var(--ws-muted);
+        font-size: 0.875rem;
+        margin-bottom: 1.25rem;
     }
+
     .btn-explore {
-        background-color: #fe424d;
-        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+        padding: 0.625rem 1.5rem;
+        border-radius: var(--ws-radius-full);
+        background-color: var(--ws-coral-hover);
+        color: var(--ws-on-primary);
         font-weight: 600;
-        padding: 0.8rem 2rem;
-        border-radius: 10px;
+        font-size: 0.875rem;
         text-decoration: none;
-        transition: all 0.2s ease;
+        transition: background-color var(--ws-transition-fast);
     }
+
     .btn-explore:hover {
-        background-color: #d9353f;
-        color: #fff;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(254, 66, 77, 0.2);
+        background-color: var(--ws-coral);
+        color: var(--ws-on-primary);
     }
 
-    /* --- Listings Cards (Exact match to index.ejs) --- */
-    .listings { margin-top: 0.5rem; transition: opacity 0.3s ease;}
-    .listing-col { transition: opacity 0.4s ease, transform 0.4s ease; } /* For smooth fade out */
-    .listing-card { border: none !important; border-radius: 1.2rem; background: transparent; text-decoration: none; color: inherit; opacity: 0; animation: fadeInUp 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) forwards; }
-    .img-container { position: relative; border-radius: 1.2rem; overflow: hidden; aspect-ratio: 1/1; }
-    .card-img-top { width: 100%; height: 100%; object-fit: cover; transition: transform 0.5s ease; }
-    .listing-card:hover .card-img-top { transform: scale(1.05); }
-    
-    .heart-icon { position: absolute; top: 15px; right: 15px; color: rgba(0,0,0,0.5); font-size: 1.5rem; z-index: 5; transition: all 0.2s; cursor: pointer; }
-    .heart-icon:hover { transform: scale(1.1); }
-    .heart-icon.favorited { color: #fe424d; text-shadow: 0 0 10px rgba(254,66,77,0.4); }
-    
-    .card-body { padding: 0.8rem 0 !important; }
-    .card-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 0.1rem; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .card-category { color: #717171; font-size: 0.9rem; margin-bottom: 0.3rem;}
-    .card-price-container { margin-top: 0.2rem; font-size: 0.95rem; color: #222; }
-    .price-val { font-weight: 600; }
-    #card-anchor { text-decoration: none !important; }
+    /* --- Wishlist Property Cards (Stitch Design) --- */
+    .listing-col {
+        transition: opacity 0.4s ease, transform 0.4s ease;
+    }
 
-    @keyframes fadeInUp { 0% { opacity: 0; transform: translateY(30px); } 100% { opacity: 1; transform: translateY(0); } }
+    .listing-card {
+        border: none !important;
+        border-radius: var(--ws-radius-lg);
+        background: transparent !important;
+        text-decoration: none;
+        color: inherit;
+        margin-bottom: 0.5rem;
+        opacity: 0;
+        animation: fadeInUp 0.55s cubic-bezier(0.2, 0, 0, 1) forwards;
+    }
 
-    /* --- MOBILE RESPONSIVENESS --- */
-    @media (max-width: 768px) {
+    .img-container {
+        position: relative;
+        border-radius: var(--ws-radius-lg) !important;
+        overflow: hidden;
+        aspect-ratio: 1 / 1;
+        background-color: var(--ws-surface-muted);
+        border: 1px solid var(--ws-border);
+    }
+
+    .card-img-top {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 0 !important;
+        transition: transform var(--ws-transition-card);
+    }
+
+    .listing-card:hover .card-img-top {
+        transform: scale(1.05);
+    }
+
+    .ws-fav-btn.heart-icon {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        width: 36px;
+        height: 36px;
+        border-radius: var(--ws-radius-full);
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--ws-coral);
+        color: var(--ws-on-primary);
+        box-shadow: 0 6px 20px rgba(254, 66, 77, 0.35);
+        z-index: 5;
+        cursor: pointer;
+        padding: 0;
+        transition: transform var(--ws-transition-fast);
+    }
+
+    .ws-fav-btn.heart-icon:hover {
+        transform: scale(1.1);
+    }
+
+    .ws-fav-btn .ws-heart-glyph {
+        font-size: 20px;
+        font-variation-settings: 'FILL' 1, 'wght' 500;
+    }
+
+    .listing-card .card-body {
+        padding: 0.75rem 0.15rem 0 !important;
+    }
+
+    .listing-card .card-title {
+        font-weight: 600;
+        font-size: 0.9375rem;
+        line-height: 1.3;
+        margin-bottom: 0.15rem;
+        color: var(--ws-primary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .card-category {
+        color: var(--ws-muted);
+        font-size: 0.8125rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .card-price-container {
+        margin-top: 0.3rem;
+        font-size: 0.875rem;
+        color: var(--ws-primary);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .price-val {
+        font-weight: 600;
+    }
+
+    .ws-price-unit {
+        font-weight: 400;
+        font-size: 0.8125rem;
+        color: var(--ws-muted);
+    }
+
+    @keyframes fadeInUp {
+        0% {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (max-width: 767px) {
+        .ws-wishlist-page {
+            padding: 1.25rem 0 3rem;
+        }
         .wishlist-header-container {
             flex-direction: column;
             align-items: flex-start;
-            gap: 1rem;
-            margin-top: 1rem;
+            gap: 0.875rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.25rem;
         }
-        .wishlist-title-group h1 { font-size: 1.8rem; }
         .wishlist-actions {
             width: 100%;
             justify-content: space-between;
         }
-        .tax-toggle { padding: 0.5rem 0.8rem; }
-        .tax-toggle label { font-size: 0.85rem; }
-    }
-
-    @media (max-width: 576px) {
-        .wishlist-actions { flex-direction: column-reverse; align-items: stretch;}
-        .btn-back { text-align: center; }
+        .tax-toggle {
+            padding: 0.45rem 0.75rem;
+            gap: 0.5rem;
+        }
+        .ws-fav-btn.heart-icon {
+            width: 40px;
+            height: 40px;
+        }
     }
 </style>
 
-<div class="page1 container position-relative">
-    
+<div class="ws-wishlist-page page1 position-relative">
+
     <div class="wishlist-header-container">
         <div class="wishlist-title-group">
             <h1>My Wishlist</h1>
             <p>Saved stays you've liked</p>
         </div>
-        
+
         <div class="wishlist-actions">
             <% if (wishlistListings && wishlistListings.length > 0) { %>
-            <div class="tax-toggle" onclick="document.getElementById('taxSwitch').click()">
-                <label for="taxSwitch" id="taxLabel">Total after taxes</label>
-                <div class="form-check form-switch m-0">
-                    <input class="form-check-input m-0" type="checkbox" role="switch" id="taxSwitch" onclick="event.stopPropagation()">
+                <div class="tax-toggle" onclick="document.getElementById('taxSwitch').click()">
+                    <label for="taxSwitch" id="taxLabel">Total after taxes</label>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input m-0" type="checkbox" role="switch" id="taxSwitch" onclick="event.stopPropagation()">
+                    </div>
                 </div>
-            </div>
             <% } %>
             <a href="/listings" class="btn-back">Back to Explore</a>
         </div>
@@ -174,14 +317,15 @@
 
     <% if (!wishlistListings || wishlistListings.length === 0) { %>
         <div class="empty-state">
-            <i class="fa-solid fa-heart-circle-plus"></i>
+            <div class="ws-empty-heart-badge">
+                <span class="material-symbols-outlined" style="font-size: 30px;" aria-hidden="true">favorite_border</span>
+            </div>
             <h3>No saved listings yet</h3>
-            <p>Tap the heart on any property to save your favorite stays here.</p>
+            <p>Tap the heart icon on any stay to save it for your next trip.</p>
             <a href="/listings" class="btn-explore">Start Exploring</a>
         </div>
     <% } else { %>
-        
-        <div class="listings pt-2">
+        <div class="listings pt-1">
             <div class="row row-cols-xl-4 row-cols-lg-3 row-cols-md-2 row-cols-sm-2 row-cols-1 g-4" id="wishlistRow">
                 <% let delay = 0; %>
                 <% for (let listing of wishlistListings) { %>
@@ -189,122 +333,128 @@
                         <a href="/listings/<%= listing._id %>" id="card-anchor">
                             <div class="card listing-card" style="animation-delay: <%= delay %>s;">
                                 <div class="img-container">
-                                    <img src="<%= listing.image?.url || '/assets/default.jpg' %>" class="card-img-top" alt="listing_img">
-                                    <i class="fa-solid fa-heart heart-icon favorited"></i>
+                                    <img src="<%= listing.image?.url || '/assets/default.jpg' %>" class="card-img-top" alt="<%= listing.title %>">
+                                    <button type="button" class="ws-fav-btn heart-icon favorited" aria-label="Remove from wishlist">
+                                        <span class="material-symbols-outlined ws-heart-glyph" aria-hidden="true">favorite</span>
+                                    </button>
                                 </div>
                                 <div class="card-body">
                                     <div class="card-title"><%= listing.title %></div>
-                                    <div class="card-category"><%= listing.category %></div>
+                                    <div class="card-category">
+                                        <%= listing.category %><% if (listing.location) { %> &middot; <%= listing.location %><% } %>
+                                    </div>
                                     <div class="card-price-container">
-                                        <i class="fa-solid fa-indian-rupee-sign" style="font-size: 0.8rem;"></i>
-                                        <span class="price-val" 
-                                              data-original="<%= listing.price.toLocaleString() %>" 
-                                              data-tax="<%= Math.round(listing.price * 1.17).toLocaleString() %>">
-                                            <%= listing.price.toLocaleString() %>
-                                        </span>
-                                        <span style="font-weight: 400;">/night</span>
+                                        <span>&#8377;</span><span
+                                            class="price-val"
+                                            data-original="<%= listing.price.toLocaleString('en-IN') %>"
+                                            data-tax="<%= Math.round(listing.price * 1.17).toLocaleString('en-IN') %>"
+                                        ><%= listing.price.toLocaleString('en-IN') %></span>
+                                        <span class="ws-price-unit">/ night</span>
                                     </div>
                                 </div>
                             </div>
                         </a>
                     </div>
-                    <% delay += 0.05; %>
+                    <% delay += 0.04; %>
                 <% } %>
             </div>
         </div>
 
         <div class="empty-state" id="dynamicEmptyState" style="display: none;">
-            <i class="fa-solid fa-heart-circle-minus" style="color: #b0b0b0;"></i>
+            <div class="ws-empty-heart-badge">
+                <span class="material-symbols-outlined" style="font-size: 30px;" aria-hidden="true">favorite_border</span>
+            </div>
             <h3>Wishlist cleared</h3>
-            <p>You've removed all saved stays. Time to find new favorites!</p>
-            <a href="/listings" class="btn-explore">Explore properties</a>
+            <p>Tap the heart icon on any stay to save it for your next trip.</p>
+            <a href="/listings" class="btn-explore">Start Exploring</a>
         </div>
-
     <% } %>
 </div>
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        
-        // --- Tax Toggle Logic ---
         const taxSwitch = document.getElementById("taxSwitch");
         const taxLabel = document.getElementById("taxLabel");
         const priceElements = document.querySelectorAll(".price-val");
+        const priceUnits = document.querySelectorAll(".ws-price-unit");
 
-        if(taxSwitch) {
-            taxSwitch.addEventListener("change", function() {
+        if (taxSwitch) {
+            taxSwitch.addEventListener("change", function () {
                 if (this.checked) {
-                    taxLabel.textContent = "Total before taxes"; 
+                    taxLabel.textContent = "Total before taxes";
                     priceElements.forEach(el => {
                         el.style.opacity = 0;
-                        setTimeout(() => { el.textContent = el.getAttribute("data-tax"); el.style.opacity = 1; }, 150);
+                        setTimeout(() => {
+                            el.textContent = el.getAttribute("data-tax");
+                            el.style.opacity = 1;
+                        }, 150);
                     });
+                    priceUnits.forEach(u => u.textContent = "total incl. taxes");
                 } else {
                     taxLabel.textContent = "Total after taxes";
                     priceElements.forEach(el => {
                         el.style.opacity = 0;
-                        setTimeout(() => { el.textContent = el.getAttribute("data-original"); el.style.opacity = 1; }, 150);
+                        setTimeout(() => {
+                            el.textContent = el.getAttribute("data-original");
+                            el.style.opacity = 1;
+                        }, 150);
                     });
+                    priceUnits.forEach(u => u.textContent = "/ night");
                 }
             });
             priceElements.forEach(el => el.style.transition = "opacity 0.15s ease");
         }
 
-        // --- Dynamic Un-Favoriting Logic ---
         const heartIcons = document.querySelectorAll(".heart-icon");
         const wishlistRow = document.getElementById("wishlistRow");
         const dynamicEmptyState = document.getElementById("dynamicEmptyState");
-        
+
         let remainingItems = heartIcons.length;
 
         heartIcons.forEach(icon => {
             icon.addEventListener("click", async (event) => {
-                event.preventDefault(); // Stop link navigation
+                event.preventDefault();
                 event.stopPropagation();
-                
-                const listingCol = icon.closest('.listing-col');
+
+                const listingCol = icon.closest(".listing-col");
                 const listingId = listingCol?.dataset.listingId;
                 if (!listingId) return;
 
                 try {
-                    // Send request to toggle wishlist status
-                    const res = await fetch(`/listings/${listingId}/wishlist`, { 
-                        method: 'POST',
+                    const res = await fetch(`/listings/${listingId}/wishlist`, {
+                        method: "POST",
                         headers: {
-                            'Content-Type': 'application/json'
+                            "Content-Type": "application/json"
                         }
                     });
-                    
+
                     if (res.status === 401) {
-                        window.location.href = '/login';
-                        return;
-                    }
-                    
-                    if (!res.ok) {
-                        const errorData = await res.json().catch(() => ({}));
-                        alert(errorData.message || 'Could not update wishlist');
+                        window.location.href = "/login";
                         return;
                     }
 
-                    // If successfully removed, animate it out of the grid
+                    if (!res.ok) {
+                        const errorData = await res.json().catch(() => ({}));
+                        alert(errorData.message || "Could not update wishlist");
+                        return;
+                    }
+
                     const data = await res.json();
                     if (!data.favorited) {
-                        // Smooth fade and shrink animation
                         listingCol.style.transform = "scale(0.9)";
                         listingCol.style.opacity = "0";
-                        
+
                         setTimeout(() => {
-                            listingCol.remove(); // Remove from DOM
+                            listingCol.remove();
                             remainingItems--;
-                            
-                            // If wishlist is now empty, show the empty state
-                            if(remainingItems === 0 && wishlistRow) {
+
+                            if (remainingItems === 0 && wishlistRow) {
                                 wishlistRow.style.display = "none";
                                 dynamicEmptyState.style.display = "block";
-                                // Hide tax toggle since there are no prices
-                                document.querySelector('.tax-toggle').style.display = "none";
+                                const toggleEl = document.querySelector(".tax-toggle");
+                                if (toggleEl) toggleEl.style.display = "none";
                             }
-                        }, 400); // Matches CSS transition time
+                        }, 400);
                     }
                 } catch (err) {
                     console.error(err);
