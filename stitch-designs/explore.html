@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Stays — WanderStay</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'coral-red': '#fe424d',
+                        'coral-red-hover': '#d9353f',
+                        'coral-text': '#B81D27',
+                        'coral-tint': '#FFEDEB',
+                        'coral-soft': '#FFB3B0',
+                        'coral-mid': '#ff7379',
+                        'canvas': '#FAF9F6',
+                        'on-canvas': '#222222',
+                        'surface': '#FFFFFF',
+                        'on-surface': '#222222',
+                        'surface-muted': '#F1F1EE',
+                        'surface-border': '#EBEBEB',
+                        'primary': '#222222',
+                        'on-primary': '#FFFFFF',
+                        'muted': '#717171',
+                        'ai-surface': '#1E293B',
+                        'ai-surface-deep': '#0F172A',
+                        'on-ai-surface': '#FFFFFF',
+                        'confirmed-bg': '#DCFCE7',
+                        'confirmed-text': '#11803a',
+                        'warning-bg': '#FEF3C7',
+                        'warning-text': '#92400E',
+                        'error-bg': '#FEE2E2',
+                        'error-text': '#B91C1C',
+                        'info-bg': '#ECF1FF',
+                        'info-text': '#263143',
+                    },
+                    borderRadius: {
+                        'sm': '8px',
+                        'DEFAULT': '10px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '48px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.72px', fontWeight: '800' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '800' }],
+                        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '700' }],
+                        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.44px', fontWeight: '700' }],
+                        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+                        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '150ms',
+                        'card-hover': '300ms',
+                        'surface-enter': '250ms',
+                        'surface-exit': '180ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'card-hover': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined,
+        .material-symbols-rounded,
+        .material-symbols-sharp,
+        .material-icons {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+
+        .footer-link {
+            position: relative;
+        }
+
+        .footer-link::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -2px;
+            width: 0;
+            height: 1px;
+            background-color: #222222;
+            transition: width 150ms ease-out;
+        }
+
+        .footer-link:hover::after {
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body class="bg-canvas text-on-canvas font-body antialiased min-h-[1024px] flex flex-col"
+    data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Flash Notification Banner (Dismissible) -->
+    <div id="flash-banner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 w-full max-w-md px-4">
+        <div id="flash-inner"
+            class="flex items-center justify-between gap-3 px-4 py-3 rounded-lg border shadow-[0_6px_20px_rgba(0,0,0,0.08)] bg-confirmed-bg border-confirmed-text/20 text-confirmed-text">
+            <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+                <span id="flash-msg" data-design-text-token="label-md" class="font-label text-label-md">Filters
+                    updated</span>
+            </div>
+            <button type="button"
+                onclick="document.getElementById(&#39;flash-banner&#39;).classList.add(&#39;hidden&#39;)"
+                aria-label="Dismiss notification"
+                class="inline-flex items-center justify-center w-8 h-8 rounded-full hover:bg-surface/40">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Sticky Top Navigation Bar -->
+    <header id="main-navbar"
+        class="sticky top-0 z-40 w-full bg-canvas/80 backdrop-blur-md border-b border-transparent transition-colors duration-state-change">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between gap-4">
+            <!-- Left: Brand + Home -->
+            <div class="flex items-center gap-6 shrink-0">
+                <a href="../explore-listings/ExploreListings.html"
+                    class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-md">
+                    <svg class="w-8 h-8 text-coral-red shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                        <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.5"></circle>
+                        <polygon points="16,7 19.5,14.5 27,16 19.5,17.5 16,25 12.5,17.5 5,16 12.5,14.5"
+                            fill="currentColor"></polygon>
+                        <circle cx="16" cy="16" r="2.2" fill="#FAF9F6"></circle>
+                    </svg>
+                    <span data-design-text-token="headline-sm"
+                        class="font-headline text-headline-sm text-on-surface tracking-tight">WanderStay</span>
+                </a>
+                <a href="../explore-listings/ExploreListings.html" data-design-text-token="label-lg"
+                    class="hidden md:inline-flex font-label text-label-lg text-on-surface hover:text-coral-red-hover transition-colors duration-state-change">Home</a>
+            </div>
+
+            <!-- Center: Floating Pill Search Bar (Explore Page) -->
+            <form onsubmit="event.preventDefault(); applySearch();"
+                class="hidden md:flex items-center flex-1 max-w-md bg-surface border border-surface-border rounded-full pl-5 pr-1.5 py-1.5 shadow-[0_6px_20px_rgba(0,0,0,0.06)] focus-within:ring-2 focus-within:ring-primary/20 focus-within:border-primary transition-colors duration-state-change">
+                <input id="global-search" type="search" placeholder="Search destinations, stays, or categories..."
+                    oninput="applySearch()"
+                    class="w-full bg-transparent border-0 p-0 text-body-md text-on-surface placeholder:text-muted focus:ring-0"
+                    aria-label="Search destinations, stays, or categories">
+                <button type="submit" aria-label="Search stays"
+                    class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-coral-red-hover hover:bg-coral-red text-on-primary shrink-0 transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+                </button>
+            </form>
+
+            <!-- Right: Map View, Add new listing, Language, Profile Pill -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <a href="../map-explorer/MapExplorer.html"
+                    class="hidden lg:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-on-surface hover:bg-surface-muted transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">map</span>
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Map View</span>
+                </a>
+                <a href="../create-listing/CreateListing.html"
+                    class="hidden lg:inline-flex items-center px-3.5 py-2 rounded-full text-on-surface hover:bg-surface-muted transition-colors duration-state-change">
+                    <span data-design-text-token="label-md" class="font-label text-label-md">Add new listing</span>
+                </a>
+                <button type="button" onclick="showFlash(&#39;Language set to English (IN)&#39;)"
+                    aria-label="Switch language"
+                    class="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full hover:bg-surface-muted text-on-surface transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-[20px]" aria-hidden="true">language</span>
+                </button>
+
+                <!-- Profile Pill & Dropdown -->
+                <div class="relative">
+                    <button id="profile-pill-btn" type="button" onclick="toggleProfileMenu()" aria-expanded="false"
+                        aria-haspopup="true"
+                        class="inline-flex items-center gap-2.5 min-h-[44px] pl-3.5 pr-2 py-1.5 rounded-full bg-surface border border-surface-border hover:shadow-[0_6px_20px_rgba(0,0,0,0.06)] transition-shadow duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                        <span class="material-symbols-outlined text-[20px] text-on-surface"
+                            aria-hidden="true">menu</span>
+                        <span
+                            class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-primary text-on-primary">
+                            <span data-design-text-token="label-sm" class="font-label text-label-sm">AR</span>
+                        </span>
+                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div id="profile-dropdown"
+                        class="hidden absolute right-0 mt-2 w-64 bg-surface border border-surface-border rounded-xl shadow-[0_6px_20px_rgba(0,0,0,0.12)] py-2 z-50">
+                        <div class="px-4 py-2 border-b border-surface-border flex items-center justify-between">
+                            <span data-design-text-token="label-sm" class="font-label text-label-sm text-muted">Account
+                                State</span>
+                            <button type="button" onclick="toggleAuthState()"
+                                class="text-label-sm font-label text-coral-red-hover hover:underline">Switch
+                                view</button>
+                        </div>
+                        <!-- Logged-in State -->
+                        <div id="menu-logged-in" class="py-1">
+                            <a href="../my-bookings/MyBookings.html"
+                                class="flex items-center gap-3 px-4 py-2.5 text-body-md text-on-surface hover:bg-surface-muted">
+                                <span class="material-symbols-outlined text-[18px] text-muted"
+                                    aria-hidden="true">chat_bubble_outline</span>
+                                <span data-design-text-token="label-md" class="font-label text-label-md">Messages</span>
+                            </a>
+                            <a href="../my-bookings/MyBookings.html"
+                                class="flex items-center gap-3 px-4 py-2.5 text-body-md text-on-surface hover:bg-surface-muted">
+                                <span class="material-symbols-outlined text-[18px] text-muted"
+                                    aria-hidden="true">luggage</span>
+                                <span data-design-text-token="label-md" class="font-label text-label-md">Trips</span>
+                            </a>
+                            <a href="../my-wishlist/MyWishlist.html"
+                                class="flex items-center gap-3 px-4 py-2.5 text-body-md text-on-surface hover:bg-surface-muted">
+                                <span class="material-symbols-outlined text-[18px] text-muted"
+                                    aria-hidden="true">favorite_border</span>
+                                <span data-design-text-token="label-md"
+                                    class="font-label text-label-md">Wishlists</span>
+                            </a>
+                            <div class="my-1.5 border-t border-surface-border"></div>
+                            <a href="../map-explorer/MapExplorer.html"
+                                class="lg:hidden flex items-center gap-3 px-4 py-2.5 text-body-md text-on-surface hover:bg-surface-muted">
+                                <span class="material-symbols-outlined text-[18px] text-muted"
+                                    aria-hidden="true">map</span>
+                                <span data-design-text-token="body-md" class="font-body text-body-md">Map View</span>
+                            </a>
+                            <a href="../create-listing/CreateListing.html"
+                                class="flex items-center gap-3 px-4 py-2.5 text-body-md text-on-surface hover:bg-surface-muted">
+                                <span class="material-symbols-outlined text-[18px] text-muted"
+                                    aria-hidden="true">add_home</span>
+                                <span data-design-text-token="body-md" class="font-body text-body-md">Add new
+                                    listing</span>
+                            </a>
+                            <a href="../error-404/Error404.html"
+                                class="flex items-center gap-3 px-4 py-2.5 text-body-md text-on-surface hover:bg-surface-muted">
+                                <span class="material-symbols-outlined text-[18px] text-muted"
+                                    aria-hidden="true">help_outline</span>
+                                <span data-design-text-token="body-md" class="font-body text-body-md">Help Center</span>
+                            </a>
+                            <div class="lg:hidden px-4 py-2.5 border-t border-surface-border mt-1">
+                                <label class="flex flex-col gap-1">
+                                    <span data-design-text-token="label-sm"
+                                        class="font-label text-label-sm text-muted">Select Language</span>
+                                    <select
+                                        class="w-full rounded-md border border-surface-border bg-canvas text-body-sm text-on-surface py-1.5 px-2.5">
+                                        <option>English (IN)</option>
+                                        <option>हिन्दी (IN)</option>
+                                    </select>
+                                </label>
+                            </div>
+                            <a href="../login/Login.html"
+                                class="flex items-center gap-3 px-4 py-2.5 text-body-md text-coral-red-hover hover:bg-coral-tint">
+                                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+                                <span data-design-text-token="label-md" class="font-label text-label-md">Log out</span>
+                            </a>
+                        </div>
+                        <!-- Logged-out State -->
+                        <div id="menu-logged-out" class="hidden py-1">
+                            <a href="../signup/Signup.html"
+                                class="block px-4 py-2.5 text-on-surface hover:bg-surface-muted">
+                                <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign up</span>
+                            </a>
+                            <a href="../login/Login.html"
+                                class="block px-4 py-2.5 text-on-surface hover:bg-surface-muted">
+                                <span data-design-text-token="body-md" class="font-body text-body-md">Log in</span>
+                            </a>
+                            <div class="my-1.5 border-t border-surface-border"></div>
+                            <a href="../create-listing/CreateListing.html"
+                                class="block px-4 py-2.5 text-on-surface hover:bg-surface-muted">
+                                <span data-design-text-token="body-md" class="font-body text-body-md">Add new
+                                    listing</span>
+                            </a>
+                            <a href="../error-404/Error404.html"
+                                class="block px-4 py-2.5 text-on-surface hover:bg-surface-muted">
+                                <span data-design-text-token="body-md" class="font-body text-body-md">Help Center</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Search Row -->
+        <div class="md:hidden px-4 pb-3">
+            <form onsubmit="event.preventDefault(); applySearch();"
+                class="flex items-center bg-surface border border-surface-border rounded-full pl-4 pr-1.5 py-1 shadow-[0_6px_20px_rgba(0,0,0,0.06)]">
+                <input id="mobile-search" type="search" placeholder="Search destinations, stays..."
+                    oninput="document.getElementById(&#39;global-search&#39;).value=this.value; applySearch();"
+                    class="w-full bg-transparent border-0 p-0 text-body-md text-on-surface placeholder:text-muted focus:ring-0">
+                <button type="submit" aria-label="Search stays"
+                    class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-coral-red-hover text-on-primary shrink-0">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+                </button>
+            </form>
+        </div>
+    </header>
+
+    <!-- Sticky Secondary Controls Bar -->
+    <section class="sticky top-20 z-30 bg-canvas/90 backdrop-blur-md border-b border-surface-border">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-3.5 flex items-center justify-between gap-4">
+            <!-- Left: Sort + Filters -->
+            <div class="flex items-center gap-3">
+                <div class="relative">
+                    <label for="sort-select" class="sr-only">Sort stays</label>
+                    <select id="sort-select" onchange="applySort()"
+                        class="min-h-[44px] pl-4 pr-9 py-2 rounded-full bg-surface border border-surface-border text-label-md font-label text-on-surface hover:border-primary focus:border-primary focus:ring-0 cursor-pointer">
+                        <option value="recommended">Sort: Recommended</option>
+                        <option value="price-asc">Price: Low to high</option>
+                        <option value="price-desc">Price: High to low</option>
+                        <option value="name-asc">Name: A to Z</option>
+                    </select>
+                </div>
+
+                <!-- COMPONENT: button-with-icon -->
+                <button id="filters-toggle-btn" data-component-id="button-with-icon" data-component-type="button"
+                    data-component-variant="with-icon" type="button" onclick="toggleFilterPanel()"
+                    class="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-full bg-surface border border-surface-border text-on-surface hover:border-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Filters</span>
+                </button>
+            </div>
+
+            <!-- Right: Contextual Clear Filters -->
+            <button id="clear-filters-top" type="button" onclick="clearAllFilters()"
+                class="hidden items-center gap-1 min-h-[44px] px-3 text-label-md font-label text-coral-red-hover hover:underline">
+                <span>Clear filters</span>
+            </button>
+        </div>
+
+        <!-- Floating Glassmorphism Filter Panel -->
+        <div id="filter-panel"
+            class="hidden border-t border-surface-border bg-surface/90 backdrop-blur-xl shadow-[0_6px_20px_rgba(0,0,0,0.08)]">
+            <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col gap-6">
+                <!-- 1. Property Type Grid (14 Categories) -->
+                <div>
+                    <h2 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface mb-3">Property
+                        Type</h2>
+                    <div id="category-strip" class="flex md:grid md:grid-cols-7 gap-2.5 overflow-x-auto pb-2 md:pb-0">
+                        <!-- Populated by script -->
+                    </div>
+                </div>
+
+                <!-- 2. Price Range & 3. Taxes Card -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+                    <div class="bg-surface border border-surface-border rounded-lg p-5 flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Price
+                                Range (per night)</h3>
+                            <span id="price-range-label" data-design-text-token="label-md"
+                                class="font-label text-label-md text-muted tabular-nums">₹2,000 – ₹35,000</span>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <input id="max-price-slider" type="range" min="2000" max="35000" step="500" value="35000"
+                                oninput="syncPriceFromSlider()" class="w-full accent-primary cursor-pointer">
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <label class="flex flex-col gap-1">
+                                <span data-design-text-token="label-sm"
+                                    class="font-label text-label-sm text-muted">Minimum (₹)</span>
+                                <input id="min-price-input" type="number" value="2000" min="0" max="35000"
+                                    onchange="syncPriceFromInputs()"
+                                    class="w-full min-h-[44px] px-3 py-2 rounded-md border border-surface-border bg-canvas text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+                            </label>
+                            <label class="flex flex-col gap-1">
+                                <span data-design-text-token="label-sm"
+                                    class="font-label text-label-sm text-muted">Maximum (₹)</span>
+                                <input id="max-price-input" type="number" value="35000" min="2000" max="50000"
+                                    onchange="syncPriceFromInputs()"
+                                    class="w-full min-h-[44px] px-3 py-2 rounded-md border border-surface-border bg-canvas text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-0">
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Taxes Card -->
+                    <div
+                        class="bg-surface border border-surface-border rounded-lg p-5 flex items-center justify-between gap-4">
+                        <div class="flex flex-col gap-1">
+                            <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Total
+                                after taxes</h3>
+                            <p data-design-text-token="body-md" class="font-body text-body-md text-muted">Includes all
+                                fees (+17%)</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input id="tax-toggle" type="checkbox" onchange="toggleTax()" class="sr-only peer">
+                            <div
+                                class="w-12 h-7 bg-surface-border rounded-full peer peer-checked:bg-primary transition-colors duration-state-change after:content-[&#39;&#39;] after:absolute after:top-1 after:left-1 after:bg-surface after:rounded-full after:h-5 after:w-5 after:transition-transform peer-checked:after:translate-x-5">
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 4. Footer Actions -->
+                <div class="flex items-center justify-between pt-3 border-t border-surface-border">
+                    <button type="button" onclick="clearAllFilters()" data-design-text-token="label-lg"
+                        class="font-label text-label-lg text-on-surface underline hover:text-coral-red-hover">Clear
+                        all</button>
+                    <!-- COMPONENT: button-secondary -->
+                    <button data-component-id="button-secondary" data-component-type="button"
+                        data-component-variant="secondary" type="button"
+                        onclick="toggleFilterPanel(); showFlash(&#39;Showing matching stays&#39;);"
+                        class="inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-full bg-primary hover:opacity-90 text-on-primary transition-opacity duration-state-change">
+                        <span data-design-text-token="label-lg" class="font-label text-label-lg">Show properties</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Listings Grid -->
+    <main class="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-8">
+        <div id="listings-grid"
+            class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 items-stretch">
+            <!-- Populated by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden py-20 flex flex-col items-center text-center gap-4 max-w-md mx-auto">
+            <div class="w-16 h-16 rounded-full bg-surface-muted flex items-center justify-center text-on-surface">
+                <span class="material-symbols-outlined text-[32px]" aria-hidden="true">location_searching</span>
+            </div>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">No exact
+                matches</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-muted">Try changing or removing some
+                of your filters or adjusting your price range.</p>
+            <button type="button" onclick="clearAllFilters()"
+                class="min-h-[44px] px-6 py-2.5 rounded-full bg-primary text-on-primary font-label text-label-lg hover:opacity-90">Clear
+                all filters</button>
+        </div>
+    </main>
+
+    <!-- Minimalist Footer -->
+    <footer class="w-full border-t border-surface-border bg-surface mt-auto">
+        <div
+            class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div
+                class="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1 text-body-sm text-muted">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">© 2026 WanderStay,
+                    Inc.</span>
+                <span aria-hidden="true">·</span>
+                <a href="#privacy" class="footer-link text-body-sm text-muted hover:text-on-surface">Privacy</a>
+                <span aria-hidden="true">·</span>
+                <a href="#terms" class="footer-link text-body-sm text-muted hover:text-on-surface">Terms</a>
+                <span aria-hidden="true">·</span>
+                <a href="#sitemap" class="footer-link text-body-sm text-muted hover:text-on-surface">Sitemap</a>
+                <span aria-hidden="true">·</span>
+                <a href="#company" class="footer-link text-body-sm text-muted hover:text-on-surface">Company details</a>
+            </div>
+            <div class="flex items-center gap-3">
+                <button type="button"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-surface-border bg-canvas text-label-sm font-label text-on-surface hover:border-primary">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">language</span>
+                    <span>English (IN)</span>
+                </button>
+                <button type="button"
+                    class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-surface-border bg-canvas text-label-sm font-label text-on-surface hover:border-primary">
+                    <span>₹ INR</span>
+                </button>
+                <div class="flex items-center gap-1.5 pl-1">
+                    <a href="#facebook" aria-label="Facebook"
+                        class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-surface-border text-on-surface hover:text-coral-red-hover hover:border-coral-red transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">public</span>
+                    </a>
+                    <a href="#x" aria-label="X"
+                        class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-surface-border text-on-surface hover:text-coral-red-hover hover:border-coral-red transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">alternate_email</span>
+                    </a>
+                    <a href="#instagram" aria-label="Instagram"
+                        class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-surface-border text-on-surface hover:text-coral-red-hover hover:border-coral-red transition-colors duration-state-change">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">photo_camera</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script
+        data-stitch-original-script="f5026638cacf82bf===../../images/stay_goa_villa.jpg|||cca80980beb2c677===../../images/stay_manali_chalet.jpg|||32388f28687d4108===../../images/stay_udaipur_haveli.jpg|||5b250e226763ca4a===../../images/stay_alleppey_houseboat.jpg|||2eb076382145d131===../../images/stay_coorg_estate.jpg|||665a388847c88083===../../images/stay_jaipur_castle.jpg|||210d2c2181ecf0b4===../../images/stay_rishikesh_retreat.jpg|||61ba7687a252547d===../../images/stay_leh_dome.jpg">
+            const CATEGORIES = [
+                { id: 'Trending', label: 'Trending', icon: 'local_fire_department' },
+                { id: 'Room', label: 'Room', icon: 'bed' },
+                { id: 'Beach', label: 'Beach', icon: 'beach_access' },
+                { id: 'Arctic', label: 'Arctic', icon: 'ac_unit' },
+                { id: 'Castle', label: 'Castle', icon: 'fort' },
+                { id: 'Pools', label: 'Pools', icon: 'pool' },
+                { id: 'Vineyard', label: 'Vineyard', icon: 'wine_bar' },
+                { id: 'Boats', label: 'Boats', icon: 'directions_boat' },
+                { id: 'Mountains', label: 'Mountains', icon: 'landscape' },
+                { id: 'Cities', label: 'Cities', icon: 'location_city' },
+                { id: 'B&B', label: 'B&B', icon: 'bakery_dining' },
+                { id: 'Golfing', label: 'Golfing', icon: 'golf_course' },
+                { id: 'Creative', label: 'Creative', icon: 'palette' },
+                { id: 'Towers', label: 'Towers', icon: 'cell_tower' }
+            ];
+
+            const LISTINGS = [
+                { id: 1, title: 'Casa Solis Heritage Villa', location: 'Assagao, Goa', category: 'Pools', price: 8500, img: 'https://lh3.googleusercontent.com/aida/ALJJyrAv2yp6jMXI4RdbB_2dcAKbB434ubF9oVBxi-gSGxQ54DYS3iRpccGS4ygth9tM3dmbeWHa3phvxX-KNYwJqF1RPNLV0_qw-ydmx3TPWg5vsZZlvc6tZlNEX_ab53j9PGydtcOODjaWMjMrhd3A3R3QTJauA5eVrnPVxcKCfnV3OywCYkEHvUvf5JwhH19H5XgqPpwFPi4kedAKgGvzPom-iBNdrgwvFL2hPAgEZ-5eT8AOtygMw3qw', fav: true },
+                { id: 2, title: 'Deodar Cedar A-Frame Chalet', location: 'Old Manali, Himachal', category: 'Mountains', price: 6200, img: 'https://lh3.googleusercontent.com/aida/ALJJyrA8mexUCgrWmSi0BFB8zHhSf686nvOZfW7KDj509mL4WwbMAd4TK6E8HPRDNI0vpJSwxeGP-nNsO4PNWzdp8G9_OlpPTNYRXuR7GD8rxI_FQvA77uXcdry_oirNldvdby_nUczReooiZJ_x4IgFV6trMC0azuPx3EniYOOriv7O6oM23gj4TWW9N7qxgqDboXZ3N7oev_EHQsbaqCt_1xa7C-LJi-CwOP7I1y988-HtNkA4s34-tYhpC5LBqZs', fav: false },
+                { id: 3, title: 'Pichola Sandstone Haveli Suite', location: 'Udaipur, Rajasthan', category: 'Trending', price: 11400, img: 'https://lh3.googleusercontent.com/aida/ALJJyrDIkU16OAlcrG2IBeJuUAZfHJ4lmnJe2Um-bBda7eV5-GPMvrPHXxFmU3rofMh5Vxzny9qo_sEeFlwGQU3lLDEPmqyKaIup1j3hVVchnkjox8XozAuX4KacLG9774fTC6VnUXNHklcQenqYkRa9kTpYzwvQ88OBuRTM8n1UQHNyl9V0_zI2TIMLdtWkLw5PgtempsmqDCr6F6J_ZFDCgYBi7GP-E3BuhK5wow76T-a_zI0afkVjmDVTmGBo8PmN', fav: true },
+                { id: 4, title: 'Kettuvallam Teak Houseboat', location: 'Alleppey, Kerala', category: 'Boats', price: 9800, img: 'https://lh3.googleusercontent.com/aida/ALJJyrAnctvEZgKh6hFMd5hztD95UDgtfrIzn95IO8XcbZgEOopYzXKt_EagAmpL5m9u5ZNDW-aOpHL_HzUXJpvOmJAAy84HMKqHxQW522HEH6tikKO2R6dQZ7JzppBZYojrHNtGUh2dxCz0454MoUGG-2XE4kIDeSL12y4xmD-ewrmRRDtuUtfETXlu04r5TrZ-FB1_x3xgcT_kLSpsLAAo9n4i4LZhO_l8ttoaBLMRZdpRC2AMZpZajwSqtwLFCXlytVg4', fav: false },
+                { id: 5, title: 'Misty Canopy Coffee Estate', location: 'Madikeri, Coorg', category: 'B&B', price: 7400, img: 'https://lh3.googleusercontent.com/aida/ALJJyrAQQdeeLFWL-4lX6WTKP5EeEYMmRAYcLkzyx-0dZhmqwVsCRA1t3NyQcEHwVa8EZc4li-5_N1u5ctDa-yQ3oFBNKg5WLy4fxk9ser8xUhkaP15M9cedAXFhef3IFV6luOuTheecVmRsWX5hXmmq46jGgDTB9a9ivfvSpzKPAJrHLz0dgr4H0Nb-MflBPn7vMtEeRLVI535aMoZCV6gyIcaUAUDXfUckXMOrlfmjG6hqZbxk8W1f0IqK3PRsZA', fav: false },
+                { id: 6, title: 'Amber Courtyard Palace Suite', location: 'Jaipur, Rajasthan', category: 'Castle', price: 14500, img: 'https://lh3.googleusercontent.com/aida/ALJJyrCz6gT6hTfxy6y0EjvkncJY-_iAGSPuTuM4QLKZW9RG_xCRlU_eAyL2xZGiy7DnOtpNldZeJBorzcjEMLq4VVT-HSsz27hq7_gM3HNhesfuySg7wbmBNsaZ2Ly7AIuZTxwel404e9R_piWYGMYbruyoAbthRwymr5UQYuCUtlK5rJ_buKW919Le1GyVq-DyiiMYe_40J_TdhYlm9NSceEOvNSSJxtr0jPnAyN_cInoH6qWrIqQ1ubfMwaUPSQc', fav: true },
+                { id: 7, title: 'Ganga Stone & Bamboo Sanctuary', location: 'Tapovan, Rishikesh', category: 'Creative', price: 5400, img: 'https://lh3.googleusercontent.com/aida/ALJJyrAcEU9ivZPrWn0iMOObNiYRyHIS-lLQp-yVdsNCn9i1f6UMnTRyeAQSTcYOHYv7ysp_oDFU1t1Jg4d17YS6hUUkfhBxCq0Mi-LGYGIVPKq-bUxJtZKvOgehWOxO_M3_VtjWL3b2L1L20TgsZThHzQkOORAQXFrB2ayXCzuTtRlNHVGFws0IJV6rpcMj2fB4EP5rQviZtwHM3EzSkgTywIIPmsUYw7n_ogP1OSzPFFsWkCj246OcoLVrBMi4fQKNitM', fav: false },
+                { id: 8, title: 'Stargazer Geodesic Dome', location: 'Leh, Ladakh', category: 'Arctic', price: 10200, img: 'https://lh3.googleusercontent.com/aida/ALJJyrDXR1e6PCnH4gfi3EqJcA08jz_7xbqHUxoruInlZdb86kvJgakzweiXsyxipinZGOHb4pyEU25R-uVB_TgOcVogI5S1JO1KN_hedvcJJ5fCQXmD84dzbE6PpwEBD-AJkIHugMRdi0d29Mz0ac99KCSKGf0n9ZYcmtWL_-_Pno7LfkEpjlT2NF19TeDtO-IAMd3pesmaqxHvHqOWEptNZEpa4SI0rXp8YLREpyzGyre8OST5SnIKLQG3', fav: false }
+            ];
+
+            let activeCategory = '';
+            let maxPrice = 35000;
+            let minPrice = 2000;
+            let includeTax = false;
+            let searchQuery = '';
+            let sortBy = 'recommended';
+
+            window.addEventListener('scroll', () => {
+                const nav = document.getElementById('main-navbar');
+                if (window.scrollY > 12) {
+                    nav.classList.add('bg-surface', 'border-surface-border', 'shadow-[0_6px_20px_rgba(0,0,0,0.06)]');
+                    nav.classList.remove('bg-canvas/80', 'border-transparent');
+                } else {
+                    nav.classList.remove('bg-surface', 'border-surface-border', 'shadow-[0_6px_20px_rgba(0,0,0,0.06)]');
+                    nav.classList.add('bg-canvas/80', 'border-transparent');
+                }
+            });
+
+            function toggleProfileMenu() {
+                const menu = document.getElementById('profile-dropdown');
+                const btn = document.getElementById('profile-pill-btn');
+                const open = menu.classList.toggle('hidden');
+                btn.setAttribute('aria-expanded', String(!open));
+            }
+
+            function toggleAuthState() {
+                document.getElementById('menu-logged-in').classList.toggle('hidden');
+                document.getElementById('menu-logged-out').classList.toggle('hidden');
+            }
+
+            function toggleFilterPanel() {
+                document.getElementById('filter-panel').classList.toggle('hidden');
+            }
+
+            function renderCategories() {
+                const strip = document.getElementById('category-strip');
+                strip.innerHTML = CATEGORIES.map(cat => {
+                    const selected = activeCategory === cat.id;
+                    return `<button type="button" onclick="selectCategory('${cat.id}')" class="shrink-0 flex flex-col items-center justify-center gap-1.5 min-w-[84px] px-3 py-2.5 rounded-lg border transition-colors duration-state-change ${selected ? 'bg-coral-tint border-coral-red text-coral-red-hover' : 'bg-surface border-surface-border text-on-surface hover:border-primary'}">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">${cat.icon}</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">${cat.label}</span>
+        </button>`;
+                }).join('');
+            }
+
+            function selectCategory(id) {
+                activeCategory = activeCategory === id ? '' : id;
+                renderCategories();
+                renderListings();
+            }
+
+            function syncPriceFromSlider() {
+                maxPrice = Number(document.getElementById('max-price-slider').value);
+                document.getElementById('max-price-input').value = maxPrice;
+                document.getElementById('price-range-label').textContent = `₹${minPrice.toLocaleString('en-IN')} – ₹${maxPrice.toLocaleString('en-IN')}`;
+                renderListings();
+            }
+
+            function syncPriceFromInputs() {
+                minPrice = Number(document.getElementById('min-price-input').value) || 0;
+                maxPrice = Number(document.getElementById('max-price-input').value) || 35000;
+                document.getElementById('max-price-slider').value = Math.min(maxPrice, 35000);
+                document.getElementById('price-range-label').textContent = `₹${minPrice.toLocaleString('en-IN')} – ₹${maxPrice.toLocaleString('en-IN')}`;
+                renderListings();
+            }
+
+            function toggleTax() {
+                includeTax = document.getElementById('tax-toggle').checked;
+                renderListings();
+            }
+
+            function applySearch() {
+                searchQuery = (document.getElementById('global-search').value || '').trim().toLowerCase();
+                renderListings();
+            }
+
+            function applySort() {
+                sortBy = document.getElementById('sort-select').value;
+                renderListings();
+            }
+
+            function clearAllFilters() {
+                activeCategory = '';
+                minPrice = 2000;
+                maxPrice = 35000;
+                includeTax = false;
+                searchQuery = '';
+                sortBy = 'recommended';
+                document.getElementById('global-search').value = '';
+                document.getElementById('mobile-search').value = '';
+                document.getElementById('min-price-input').value = 2000;
+                document.getElementById('max-price-input').value = 35000;
+                document.getElementById('max-price-slider').value = 35000;
+                document.getElementById('tax-toggle').checked = false;
+                document.getElementById('sort-select').value = 'recommended';
+                document.getElementById('price-range-label').textContent = '₹2,000 – ₹35,000';
+                renderCategories();
+                renderListings();
+            }
+
+            function toggleFav(event, id) {
+                event.preventDefault();
+                event.stopPropagation();
+                const item = LISTINGS.find(l => l.id === id);
+                if (item) {
+                    item.fav = !item.fav;
+                    renderListings();
+                    showFlash(item.fav ? `Saved ${item.title} to Wishlist` : `Removed ${item.title} from Wishlist`);
+                }
+            }
+
+            function showFlash(msg) {
+                const banner = document.getElementById('flash-banner');
+                document.getElementById('flash-msg').textContent = msg;
+                banner.classList.remove('hidden');
+                setTimeout(() => banner.classList.add('hidden'), 3000);
+            }
+
+            function renderListings() {
+                const hasActive = Boolean(activeCategory || searchQuery || includeTax || minPrice > 2000 || maxPrice < 35000);
+                const clearBtn = document.getElementById('clear-filters-top');
+                if (hasActive) {
+                    clearBtn.classList.remove('hidden');
+                    clearBtn.classList.add('inline-flex');
+                } else {
+                    clearBtn.classList.add('hidden');
+                    clearBtn.classList.remove('inline-flex');
+                }
+
+                let filtered = LISTINGS.filter(l => {
+                    if (activeCategory && l.category !== activeCategory) return false;
+                    if (l.price < minPrice || l.price > maxPrice) return false;
+                    if (searchQuery && !(l.title.toLowerCase().includes(searchQuery) || l.location.toLowerCase().includes(searchQuery) || l.category.toLowerCase().includes(searchQuery))) return false;
+                    return true;
+                });
+
+                if (sortBy === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+                if (sortBy === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+                if (sortBy === 'name-asc') filtered.sort((a, b) => a.title.localeCompare(b.title));
+
+                const grid = document.getElementById('listings-grid');
+                const empty = document.getElementById('empty-state');
+
+                if (filtered.length === 0) {
+                    grid.innerHTML = '';
+                    empty.classList.remove('hidden');
+                    return;
+                }
+
+                empty.classList.add('hidden');
+                grid.innerHTML = filtered.map(item => {
+                    const displayPrice = includeTax ? Math.round(item.price * 1.17) : item.price;
+                    const taxNote = includeTax ? 'total incl. taxes' : '/ night';
+                    return `
+        <!-- COMPONENT: card-interactive -->
+        <a
+          href="../listing-details/ListingDetails.html"
+          data-component-id="card-interactive"
+          data-component-type="card"
+          data-component-variant="interactive"
+          class="group flex flex-col gap-2.5 h-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          <div class="relative aspect-square w-full overflow-hidden rounded-lg bg-surface-muted border border-surface-border">
+            <img src="${item.img}" alt="${item.title} in ${item.location}" class="w-full h-full object-cover transition-transform duration-card-hover group-hover:scale-105" />
+            <button type="button" onclick="toggleFav(event, ${item.id})" aria-label="${item.fav ? 'Remove from wishlist' : 'Save to wishlist'}" class="absolute top-3 right-3 inline-flex items-center justify-center w-9 h-9 rounded-full transition-transform duration-state-change hover:scale-110 ${item.fav ? 'bg-coral-red text-on-primary shadow-[0_6px_20px_rgba(254,66,77,0.35)]' : 'bg-primary/45 backdrop-blur-sm text-on-primary'}">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' ${item.fav ? 1 : 0};" aria-hidden="true">favorite</span>
+            </button>
+          </div>
+          <div class="flex flex-col gap-0.5 px-0.5">
+            <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface truncate">${item.title}</h3>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-muted">${item.category} · ${item.location}</p>
+            <p data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface tabular-nums pt-0.5">₹${displayPrice.toLocaleString('en-IN')} <span data-design-text-token="body-sm" class="font-body text-body-sm text-muted">${taxNote}</span></p>
+          </div>
+        </a>`;
+                }).join('');
+            }
+
+            renderCategories();
+            renderListings();
+        </script>
+
+
+</body>
+
+</html>

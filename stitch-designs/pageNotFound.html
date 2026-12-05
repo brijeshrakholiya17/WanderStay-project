@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page Not Found — WanderStay</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'coral-red': '#fe424d',
+                        'coral-red-hover': '#d9353f',
+                        'coral-text': '#B81D27',
+                        'coral-tint': '#FFEDEB',
+                        'coral-soft': '#FFB3B0',
+                        'coral-mid': '#ff7379',
+                        'canvas': '#FAF9F6',
+                        'on-canvas': '#222222',
+                        'surface': '#FFFFFF',
+                        'on-surface': '#222222',
+                        'surface-muted': '#F1F1EE',
+                        'surface-border': '#EBEBEB',
+                        'primary': '#222222',
+                        'on-primary': '#FFFFFF',
+                        'muted': '#717171',
+                        'ai-surface': '#1E293B',
+                        'ai-surface-deep': '#0F172A',
+                        'on-ai-surface': '#FFFFFF',
+                        'confirmed-bg': '#DCFCE7',
+                        'confirmed-text': '#11803a',
+                        'warning-bg': '#FEF3C7',
+                        'warning-text': '#92400E',
+                        'error-bg': '#FEE2E2',
+                        'error-text': '#B91C1C',
+                        'info-bg': '#ECF1FF',
+                        'info-text': '#263143',
+                    },
+                    borderRadius: {
+                        'sm': '8px',
+                        'DEFAULT': '10px',
+                        'md': '12px',
+                        'lg': '16px',
+                        'xl': '24px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '48px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+                        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    fontSize: {
+                        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.72px', fontWeight: '800' }],
+                        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '800' }],
+                        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.56px', fontWeight: '700' }],
+                        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.44px', fontWeight: '700' }],
+                        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '700' }],
+                        'title-lg': ['16px', { lineHeight: '22px', letterSpacing: '-0.15px', fontWeight: '600' }],
+                        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+                        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+                        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '600' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '150ms',
+                        'card-hover': '300ms',
+                        'surface-enter': '250ms',
+                        'surface-exit': '180ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'card-hover': '0ms',
+                        'surface-enter': '0ms',
+                        'surface-exit': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'card-hover': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined,
+        .material-symbols-rounded,
+        .material-symbols-sharp,
+        .material-icons {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body class="bg-canvas text-on-canvas font-body antialiased min-h-[1024px] flex items-center justify-center p-4 sm:p-6"
+    data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <main
+        class="w-full max-w-md bg-surface border border-surface-border rounded-xl p-8 sm:p-10 shadow-[0_6px_20px_rgba(0,0,0,0.06)] flex flex-col items-center text-center gap-5">
+        <div class="w-16 h-16 rounded-full bg-coral-tint text-coral-red flex items-center justify-center">
+            <svg class="w-9 h-9 text-coral-red" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <circle cx="16" cy="16" r="13" stroke="currentColor" stroke-width="2.5"></circle>
+                <polygon points="16,7 19.5,14.5 27,16 19.5,17.5 16,25 12.5,17.5 5,16 12.5,14.5" fill="currentColor">
+                </polygon>
+                <circle cx="16" cy="16" r="2.2" fill="#FAF9F6"></circle>
+            </svg>
+        </div>
+
+        <span data-design-text-token="label-sm"
+            class="font-label text-label-sm px-3 py-1 rounded-full bg-error-bg text-error-text tabular-nums">404 · Page
+            Not Found</span>
+
+        <div class="flex flex-col gap-2">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">We
+                couldn&#39;t find that stay</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-muted">The listing or route
+                you&#39;re looking for may have moved or been removed.</p>
+        </div>
+
+        <a href="../explore-listings/ExploreListings.html"
+            class="inline-flex items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-full bg-coral-red-hover hover:bg-coral-red text-on-primary font-label text-label-lg transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">explore</span>
+            <span>Back to Explore</span>
+        </a>
+    </main>
+
+
+
+</body>
+
+</html>
