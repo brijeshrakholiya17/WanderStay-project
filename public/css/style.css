@@ -463,59 +463,6 @@ body {
     background-color: var(--ws-canvas);
 }
 
-/* Google Translate Clean Styling */
-.ws-lang-box {
-    background-color: var(--ws-canvas);
-    border: 1px solid var(--ws-border);
-    border-radius: var(--ws-radius-md);
-    padding: 0.5rem 0.75rem;
-    margin: 0.35rem 0.75rem;
-}
-
-.ws-lang-label {
-    display: flex;
-    align-items: center;
-    gap: 0.375rem;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--ws-muted);
-    margin-bottom: 0.35rem;
-}
-
-.custom-translate {
-    display: block;
-    width: 100%;
-}
-
-.goog-te-banner-frame.skiptranslate {
-    display: none !important;
-}
-
-.goog-te-gadget {
-    font-family: "Plus Jakarta Sans", sans-serif !important;
-    font-size: 0px !important;
-    color: transparent !important;
-}
-
-.goog-te-gadget img {
-    display: none !important;
-}
-
-.goog-te-gadget .goog-te-combo,
-.goog-te-gadget select {
-    width: 100%;
-    min-height: 40px;
-    padding: 0.375rem 0.625rem;
-    border: 1px solid var(--ws-border);
-    border-radius: var(--ws-radius-sm);
-    background-color: var(--ws-surface);
-    font-family: "Plus Jakarta Sans", sans-serif;
-    font-size: 0.8125rem;
-    font-weight: 600;
-    color: var(--ws-primary);
-    cursor: pointer;
-}
-
 /* ==========================================================================
    Flash Notification Banners
    ========================================================================== */
